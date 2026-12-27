@@ -112,3 +112,39 @@ body.dark .button-outline{border-color:var(--rose);color:var(--rose)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .tool-art-desc{display:block;color:var(--muted);font:11px/1.65 var(--sans);letter-spacing:0;margin-top:2px}
+
+
+/* Adsterra placements: restrained spacing that preserves the existing layout. */
+.ad-placement {
+  box-sizing: border-box;
+  width: min(100% - 32px, 960px);
+  margin: 28px auto;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  text-align: center;
+}
+.ad-placement-label {
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .16em;
+  color: #8b8583;
+}
+.ad-placement-banner {
+  min-height: 286px;
+}
+.ad-placement-banner iframe {
+  max-width: 100%;
+}
+.ad-placement-native {
+  min-height: 120px;
+}
+#container-7d7086de5dcf2ff0d75eeced846db59b {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
