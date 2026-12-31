@@ -1024,20 +1024,26 @@ renderFilters();renderTools();
 
 /* ---------- routing ---------- */
 var currentTool=null,pendingTemplate=null;
-/* Monetag Multitag ads run ONLY on the More Free 18+ Designs view.
-   The tag is injected the first time that view opens (including a
-   direct deep-link landing on its hash) and never on home, tools
-   or any other view, so visitors can use the tools undisturbed. */
-var monetagLoaded=false;
-function loadMonetagAds(){
- if(monetagLoaded)return;
- monetagLoaded=true;
- var s=document.createElement("script");
- s.src="https://quge5.com/88/tag.min.js";
- s.setAttribute("data-zone","330022");
- s.async=true;
- s.setAttribute("data-cfasync","false");
- document.head.appendChild(s);
+/* Monetag ads run ONLY on the More Free 18+ Designs view, and only
+   from the visitor's SECOND image/video click there. Nothing loads
+   on page entry, on the first image/video click (that picture opens
+   / that video plays with no ads), or on home, tools or any other
+   view. On the second such click — the same picture/video again or
+   a different/next one — both tags below are injected once, so ads
+   show from the second interaction onward. There is no In-Page Push
+   / Social Bar tag here: only OnClick (Popunder) and Vignette. */
+var designMediaClicks=0,designAdsLoaded=false;
+function loadDesignAds(){
+ if(designAdsLoaded)return;
+ designAdsLoaded=true;
+ /* OnClick (Popunder) — zone 12614306 */
+ (function(s){s.dataset.zone='12614306',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+ /* Vignette Banner — zone 12614333 */
+ (function(s){s.dataset.zone='12614333',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+}
+function countDesignMediaClick(){
+ designMediaClicks++;
+ if(designMediaClicks>=2)loadDesignAds();
 }
 function showView(id){
  $$(".view").forEach(function(v){v.classList.toggle("active",v.id===id)});
@@ -1062,7 +1068,7 @@ function route(){
   if(h.length>"more-free-18-plus-designs/".length){
    try{pendingDesignKey=decodeURIComponent(h.slice("more-free-18-plus-designs/".length))}catch(e){pendingDesignKey=h.slice("more-free-18-plus-designs/".length)}
   }
-  showView("view-designs");loadMonetagAds();loadDesigns();focusPendingDesign();return;
+  showView("view-designs");loadDesigns();focusPendingDesign();return;
  }
  if(["about","contact","privacy","terms","copyright"].indexOf(h)>-1){showView("view-"+h);return}
  if(["categories","tools","templates","journal","palettes"].indexOf(h)>-1){scrollToId(h);return}
@@ -1199,6 +1205,15 @@ function loadDesigns(){
  }).catch(function(){useSampleDesigns()});
 }
 $("#designSearch").addEventListener("input",renderDesigns);
+/* Count only picture/video clicks inside the 18+ gallery (the media
+   area of a design card — opening a picture or playing a video).
+   Search, category filters, Share and Download clicks do not count,
+   and clicks anywhere outside this view never count. Delegated on
+   the grid so it keeps working as cards are re-rendered. */
+$("#designGrid").addEventListener("click",function(e){
+ if(!$("#view-designs").classList.contains("active"))return;
+ if(e.target&&e.target.closest&&e.target.closest("#designGrid .media"))countDesignMediaClick();
+});
 
 function openArticle(id){
  var p=POSTS.filter(function(x){return x.id===id})[0]||POSTS[0];
