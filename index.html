@@ -363,7 +363,14 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .design-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--gold)}
 .design-card .media{aspect-ratio:4/5;overflow:hidden;position:relative;background:var(--sand)}
 .design-card .media img,.design-card .media video{width:100%;height:100%;object-fit:cover;display:block}
-.design-card .media .cat-tag{position:absolute;top:14px;left:14px;background:rgba(44,10,20,.82);color:#f3e3cf;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;padding:6px 12px;font-weight:500;pointer-events:none}
+.design-card .media>a{display:block;width:100%;height:100%}
+.design-card .media .media-fallback{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:64px 28px 32px;background:linear-gradient(160deg,var(--sand),var(--cream));color:var(--ink)}
+.design-card .media .media-fallback .mf-mark{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--wine-text);border:1px solid var(--gold);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
+.design-card .media .media-fallback .mf-title{font-family:var(--serif);font-size:1.45rem;line-height:1.25;font-weight:500}
+.design-card .media .media-fallback .mf-note{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.design-card .media.is-broken>a,.design-card .media.is-broken>video{display:none}
+.design-card .media.is-broken .media-fallback{display:flex}
+.design-card .media .cat-tag{position:absolute;top:14px;left:14px;z-index:2;background:rgba(44,10,20,.82);color:#f3e3cf;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;padding:6px 12px;font-weight:500;pointer-events:none}
 .design-card .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
 .design-card h3{font-size:1.3rem;line-height:1.25}
 .design-card p{color:var(--muted);font-size:.88rem;flex:1}
@@ -967,6 +974,13 @@ var SAMPLE_DESIGNS=[
  {file:"",src:IMG.hero,cat:"Aesthetic",title:"Burgundy And Blush Story",type:"image",sample:true}
 ];
 function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* Filenames may contain spaces, emoji or other special characters
+   (e.g. "Hot🥵--Purple-Saree-Bridal-Look-Indian-Fashion.png"), so every
+   path segment is URL-encoded before it is used as an image/video src
+   or a download/open link. */
+function designSrc(name){
+ return "designs/"+String(name).split("/").filter(function(seg){return seg&&seg!=="."}).map(function(seg){return encodeURIComponent(seg)}).join("/");
+}
 function parseDesignFile(name){
  var base=String(name).split("/").pop();
  var dot=base.lastIndexOf(".");
@@ -978,7 +992,7 @@ function parseDesignFile(name){
  else{cat="Designs";title=stem.replace(/[-_]+/g," ").trim()}
  if(!cat)cat="Designs"; if(!title)title="Untitled Design";
  var type=(ext==="mp4"||ext==="webm")?"video":"image";
- return {file:name,src:"designs/"+String(name).split("/").map(encodeURIComponent).join("/"),cat:cat,title:title,type:type,sample:false};
+ return {file:name,src:designSrc(name),cat:cat,title:title,type:type,sample:false};
 }
 function designCats(){
  var seen=[];
@@ -998,13 +1012,28 @@ function renderDesigns(){
   return (activeDesignCat==="all"||d.cat===activeDesignCat)&&(!q||(d.title+" "+d.cat).toLowerCase().indexOf(q)>-1);
  });
  $("#designGrid").innerHTML=list.map(function(d){
+  /* d.src is already URL-encoded by designSrc(), so it is safe for the
+     image/video src, the open-full-size link and the download link.
+     If the file still cannot load, onerror swaps the broken media
+     (and its alt text) for a clean placeholder showing the title. */
+  var onErr=' onerror="this.closest(\'.media\').classList.add(\'is-broken\')"';
   var media=d.type==="video"
-   ? '<video src="'+escHtml(d.src)+'" controls preload="metadata" playsinline aria-label="'+escHtml(d.title)+'"></video>'
-   : '<a href="'+escHtml(d.src)+'" target="_blank" rel="noopener" aria-label="Open '+escHtml(d.title)+' full size"><img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"></a>';
-  return '<article class="design-card"><div class="media">'+media+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
+   ? '<video src="'+escHtml(d.src)+'" controls preload="metadata" playsinline aria-label="'+escHtml(d.title)+'"'+onErr+'></video>'
+   : '<a href="'+escHtml(d.src)+'" target="_blank" rel="noopener" aria-label="Open '+escHtml(d.title)+' full size"><img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"'+onErr+'></a>';
+  var fallback='<div class="media-fallback" role="img" aria-label="'+escHtml(d.title)+'"><span class="mf-mark">AS</span><span class="mf-title">'+escHtml(d.title)+'</span><span class="mf-note">Preview unavailable</span></div>';
+  return '<article class="design-card"><div class="media">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
    +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · '+(d.type==="video"?"Video":"Picture")+' · Free design</p>'
    +'<a class="dl" href="'+escHtml(d.src)+'" download>Download free ↓</a></div></article>';
  }).join("");
+ /* Catch failures that fired before handlers attached (e.g. cached 404s)
+    and video source errors, which do not always bubble to <video>. */
+ $$("#designGrid .media img").forEach(function(img){
+  if(img.complete&&img.naturalWidth===0)img.closest(".media").classList.add("is-broken");
+ });
+ $$("#designGrid .media video").forEach(function(v){
+  v.addEventListener("error",function(){v.closest(".media").classList.add("is-broken")},true);
+  if(v.error)v.closest(".media").classList.add("is-broken");
+ });
  $("#designEmpty").style.display=list.length?"none":"block";
 }
 function useSampleDesigns(){
