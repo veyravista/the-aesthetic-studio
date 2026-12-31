@@ -358,6 +358,13 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .designs-hero h1{font-size:clamp(2.6rem,6vw,4.4rem);margin:16px 0}
 .designs-hero .lead{margin:0 auto}
 .age-badge{display:inline-block;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:7px 18px;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
+/* Adsterra 160x300 banners: 1+2+3 in ONE row above the 18+ pill,
+   never stacked or wrapped — desktop and mobile alike. Each slot
+   keeps the 160:300 ratio and shrinks with the screen; the iframe
+   inside is scaled down proportionally by fitAdsterraRow(). */
+.adsterra-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;width:100%;max-width:496px;margin:0 auto 26px}
+.adsterra-slot{flex:1 1 0;min-width:0;max-width:160px;aspect-ratio:160/300;position:relative;overflow:hidden}
+.adsterra-slot iframe{position:absolute;top:0;left:0;width:160px;height:300px;border:0;display:block;transform-origin:top left}
 .designs-tools{max-width:1240px;margin:36px auto 0}
 .designs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:8px 0 26px}
 .design-card{background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
@@ -617,6 +624,15 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 <div class="view" id="view-designs">
   <div class="wrap">
     <div class="designs-hero">
+      <!-- Adsterra banner 160x300, three times in one row (1+2+3) above
+           the 18+ pill. Each slot is its own isolated iframe (srcdoc)
+           because atOptions is a global — three inline copies in this
+           page would overwrite each other and only one would load. -->
+      <div class="adsterra-row" id="adsterraRow" aria-label="Advertisements">
+        <div class="adsterra-slot"><iframe title="Advertisement 1" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
+        <div class="adsterra-slot"><iframe title="Advertisement 2" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
+        <div class="adsterra-slot"><iframe title="Advertisement 3" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
+      </div>
       <span class="age-badge">18+ · Adults only</span>
       <h1>More Free <em>18+ Designs</em></h1>
       <p class="lead">A growing gallery of free designs, pictures and videos — browse by category, search by title, and download the ones you love. New designs are added regularly, so visit often.</p>
@@ -1572,6 +1588,25 @@ renderTools();renderJump();
      e.preventDefault();scrollToId("tools");setTimeout(function(){$("#toolSearch").focus()},450);
    }
  });
+})();
+
+/* Adsterra 1+2+3 row: scale each fixed 160x300 iframe down to its
+   slot width so all three stay in one line on mobile too — no wrap,
+   no sideways scroll. Runs on resize and whenever the row's size
+   changes (including when the 18+ view first becomes visible). */
+(function(){
+ var row=$("#adsterraRow");if(!row)return;
+ function fit(){
+  $$(".adsterra-slot",row).forEach(function(slot){
+   var w=slot.clientWidth;if(!w)return;
+   var f=slot.querySelector("iframe");
+   if(f)f.style.transform="scale("+(w/160)+")";
+  });
+ }
+ if("ResizeObserver" in window)new ResizeObserver(fit).observe(row);
+ window.addEventListener("resize",fit);
+ window.addEventListener("hashchange",function(){setTimeout(fit,60)});
+ fit();
 })();
 
 route();
