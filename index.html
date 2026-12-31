@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="The Aesthetic Studio — free creative tools for moodboards, color palettes, fashion inspiration, fan art concepts, Pinterest designs and stories.">
 <link rel="icon" href="data:,">
-<link rel="canonical" href="https://the-aesthetic-studio.velouraaesthetics.workers.dev/">
+<link rel="canonical" href="https://the-aesthetic-studio.websitese.workers.dev/">
 <title>The Aesthetic Studio — Aesthetic Inspiration, Fan Art &amp; Beautiful Designs</title>
 <script>(function(){try{var t=localStorage.getItem("as-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -854,12 +854,16 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 
 /* ---------- sharing ----------
    Share links point at the studio's own site (the canonical URL), with a
-   hash deep link to the exact design, video or tool being shared. Uses
-   the device share sheet when available; otherwise copies the link. */
+   hash deep link to the exact design, video or tool being shared. The
+   canonical URL is the site's permanent address, so every share button
+   copies that same link wherever the page is opened. Uses the device
+   share sheet when available; otherwise copies the link. */
 var SITE_URL=(function(){
  var c=document.querySelector('link[rel="canonical"]');
- var base=(c&&c.href)?c.href:"https://the-aesthetic-studio.velouraaesthetics.workers.dev/";
- return base.replace(/#.*$/,"");
+ var base=(c&&c.href)?c.href:"https://the-aesthetic-studio.websitese.workers.dev/";
+ base=base.replace(/#.*$/,"");
+ if(base.slice(-1)!=="/")base+="/";
+ return base;
 })();
 function shareContent(title,text,hash){
  var url=SITE_URL+(hash||"#home");
