@@ -340,10 +340,44 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
 @media(prefers-reduced-motion:reduce){.reveal.in{animation:none}.tool{animation:none}}
 @media(max-width:1020px){.quick-grid,.make-grid{grid-template-columns:repeat(2,1fr)}.rel-grid{grid-template-columns:1fr}}
 @media(max-width:680px){.steps{grid-template-columns:1fr}.quick-grid{grid-template-columns:1fr}.make-grid{grid-template-columns:1fr 1fr;gap:12px}.make{aspect-ratio:3/4.4}.make .veil{padding:16px}.make .veil b{font-size:1.1rem}.make .veil p{display:none}.logo b{font-size:.66rem;letter-spacing:.13em}.hbar{gap:10px}.announce{font-size:.62rem;letter-spacing:.08em}}
+
+/* more free 18+ designs */
+nav.main{align-items:center}
+nav.main a.designs-link{background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:10px 18px;font-weight:500;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(94,18,36,.65)}
+nav.main a.designs-link::after{display:none}
+nav.main a.designs-link:hover{background:var(--wine2)}
+.designs-link .age{display:inline-grid;place-items:center;background:var(--gold2);color:#2c0a14;border-radius:999px;font-size:.58rem;font-weight:600;letter-spacing:.04em;padding:2px 6px;margin-left:7px;vertical-align:1px}
+.btn.designs-cta{background:linear-gradient(135deg,var(--wine2),var(--wine));border-color:var(--gold);color:#f7ead9;box-shadow:0 18px 36px -16px rgba(94,18,36,.7);padding:17px 34px;font-size:.78rem}
+.btn.designs-cta .age{display:inline-grid;place-items:center;background:var(--gold2);color:#2c0a14;border-radius:999px;font-size:.62rem;font-weight:600;letter-spacing:.04em;padding:3px 8px}
+.drawer a.designs-link{color:var(--wine-text);font-weight:500}
+.drawer a.designs-link span{color:#f7ead9;background:var(--wine);border:1px solid var(--gold);border-radius:999px;padding:5px 12px}
+.side-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:70;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-right:0;border-radius:10px 0 0 10px;padding:18px 9px;writing-mode:vertical-rl;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;font-weight:500;box-shadow:var(--shadow);transition:.3s}
+.side-tab:hover{background:var(--wine2);padding-right:14px}
+.designs-hero{text-align:center;padding:clamp(48px,7vw,84px) 0 8px}
+.designs-hero h1{font-size:clamp(2.6rem,6vw,4.4rem);margin:16px 0}
+.designs-hero .lead{margin:0 auto}
+.age-badge{display:inline-block;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:7px 18px;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
+.designs-tools{max-width:1080px;margin:36px auto 0}
+.designs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1080px;margin:0 auto;padding:8px 0 26px}
+.design-card{background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
+.design-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--gold)}
+.design-card .media{aspect-ratio:4/5;overflow:hidden;position:relative;background:var(--sand)}
+.design-card .media img,.design-card .media video{width:100%;height:100%;object-fit:cover;display:block}
+.design-card .media .cat-tag{position:absolute;top:14px;left:14px;background:rgba(44,10,20,.82);color:#f3e3cf;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;padding:6px 12px;font-weight:500;pointer-events:none}
+.design-card .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.design-card h3{font-size:1.3rem;line-height:1.25}
+.design-card p{color:var(--muted);font-size:.88rem;flex:1}
+.design-card .dl{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--wine2-text);font-weight:500;padding:8px 0 0;display:inline-block}
+.designs-note{max-width:1080px;margin:0 auto 90px;border:1px dashed var(--gold);background:var(--paper);padding:24px 28px;color:var(--muted);font-size:.92rem}
+.designs-note b{font-family:var(--serif);font-size:1.15rem;font-weight:500;color:var(--wine-text);display:block;margin-bottom:6px}
+.designs-note code{background:var(--cream);border:1px solid var(--line);padding:1px 7px;font-size:.85em;color:var(--wine-text)}
+@media(max-width:1280px){.hcta .btn{display:none}nav.main{gap:18px}}
+@media(max-width:1020px){.designs-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.designs-grid{grid-template-columns:1fr}.side-tab{padding:14px 7px;font-size:.6rem;letter-spacing:.18em}.btn.designs-cta{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
-<div class="announce"><b>100% free</b> · No sign-up · Works in your browser · <a href="#tool/moodboard">Start creating now →</a></div>
+<div class="announce"><b>100% free</b> · No sign-up · <a href="#more-free-18-plus-designs">More Free 18+ Designs →</a> · <a href="#tool/moodboard">Start creating now →</a></div>
 <header>
   <div class="wrap hbar">
     <a class="logo" href="#home" aria-label="The Aesthetic Studio — home">
@@ -352,6 +386,7 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
     </a>
     <nav class="main" aria-label="Main navigation">
       <a href="#home">Home</a>
+      <a class="designs-link" href="#more-free-18-plus-designs">More Free 18+ Designs<span class="age">18+</span></a>
       <a href="#categories" data-nav="categories">Categories</a>
       <a href="#tools" data-nav="tools">Tools</a>
       <a href="#templates" data-nav="templates">Templates</a>
@@ -369,6 +404,7 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
     </div>
   </div>
   <nav class="drawer" id="drawer" aria-label="Mobile navigation">
+    <a class="designs-link" href="#more-free-18-plus-designs">More Free 18+ Designs <span>18+</span></a>
     <a href="#home">Home <span>01</span></a>
     <a href="#categories" data-nav="categories">Categories <span>02</span></a>
     <a href="#tools" data-nav="tools">All Tools <span>03</span></a>
@@ -393,6 +429,7 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
         <p class="tagline">Create your aesthetic. Design your story.</p>
         <p class="lead">A considered collection of free creative tools — build beautiful moodboards, discover color stories, plan fashion inspirations, shape cinematic fan art concepts and craft Pinterest-ready designs, all in your browser. No account, no uploads to a server, just room to create.</p>
         <div class="hero-cta">
+          <a class="btn designs-cta" href="#more-free-18-plus-designs">More Free 18+ Designs <span class="age">18+</span></a>
           <a class="btn" href="#tool/moodboard">Start Creating — It&rsquo;s Free</a>
           <a class="btn ghost" href="#tools" data-nav="tools">Explore All Tools</a>
         </div>
@@ -518,6 +555,32 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
       <a class="btn light" href="#tool/moodboard">Create Your Moodboard</a>
     </div>
   </section>
+</div>
+
+<!-- ============ MORE FREE 18+ DESIGNS ============ -->
+<div class="view" id="view-designs">
+  <div class="wrap">
+    <div class="designs-hero">
+      <span class="age-badge">18+ · Adults only</span>
+      <h1>More Free <em>18+ Designs</em></h1>
+      <p class="lead">A growing gallery of free designs, pictures and videos — browse by category, search by title, and download the ones you love. New designs are added regularly, so visit often.</p>
+    </div>
+    <div class="designs-tools">
+      <div class="tool-bar">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="designSearch" type="search" placeholder="Search designs by title or category…" aria-label="Search designs">
+        </label>
+      </div>
+      <div class="filters" id="designFilters"></div>
+    </div>
+    <div class="designs-grid" id="designGrid"></div>
+    <div class="no-results" id="designEmpty" style="max-width:1080px;margin:0 auto 26px"><b>No designs match that yet.</b>Try a different word, or browse the full gallery above.</div>
+    <div class="designs-note" id="designNote" hidden>
+      <b>Fresh designs are on their way</b>
+      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — name each file like <code>Fashion--Red-Saree-Look.jpg</code> or <code>Videos--Soft-Girl-Clip.mp4</code> (category, then <code>--</code>, then the title) and it will show here with its category and title set for you.</p>
+    </div>
+  </div>
 </div>
 
 <!-- ============ TOOL WORKSPACE ============ -->
@@ -690,6 +753,7 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
         </div>
       </div>
       <div><h4>Studio</h4><ul>
+        <li><a href="#more-free-18-plus-designs">More Free 18+ Designs</a></li>
         <li><a href="#categories" data-nav="categories">Categories</a></li>
         <li><a href="#tools" data-nav="tools">All Tools</a></li>
         <li><a href="#templates" data-nav="templates">Templates</a></li>
@@ -715,6 +779,7 @@ html[data-theme="dark"] .chip.on{background:var(--wine2);color:#f7ead9}
     </div>
   </div>
 </footer>
+<a class="side-tab" href="#more-free-18-plus-designs" aria-label="Open More Free 18+ Designs">More Free 18+ Designs</a>
 <button id="toTop" aria-label="Back to top" hidden>↑</button>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -879,11 +944,94 @@ function route(){
  var h=(location.hash||"#home").slice(1);
  if(h.indexOf("tool/")===0){openTool(h.slice(5));return}
  if(h.indexOf("article/")===0){openArticle(h.slice(8));return}
+ if(h==="more-free-18-plus-designs"){showView("view-designs");loadDesigns();return}
  if(["about","contact","privacy","terms","copyright"].indexOf(h)>-1){showView("view-"+h);return}
  if(["categories","tools","templates","journal","palettes"].indexOf(h)>-1){scrollToId(h);return}
  showView("view-home");
 }
 window.addEventListener("hashchange",route);
+
+/* ---------- more free 18+ designs (folder gallery) ----------
+   Designs live in a "designs/" folder next to this page. A plain
+   relative "designs.json" lists the filenames, e.g.
+   ["Fashion--Red-Saree-Look.jpg","Videos--Soft-Girl-Clip.mp4"].
+   Category = text before "--", title = the rest, dashes to spaces.
+   If the list is missing or empty, sample designs are shown. */
+var designsData=null,designsLoaded=false,activeDesignCat="all";
+var SAMPLE_DESIGNS=[
+ {file:"",src:IMG.fashion,cat:"Fashion",title:"Editorial Fashion Look",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Aesthetic",title:"Velour Evening Mood",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Cinematic",title:"Cinematic Portrait Scene",type:"image",sample:true},
+ {file:"",src:IMG.interior,cat:"Interior",title:"Blush Interior Design",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Fashion",title:"Soft Glam Styling",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Aesthetic",title:"Burgundy And Blush Story",type:"image",sample:true}
+];
+function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parseDesignFile(name){
+ var base=String(name).split("/").pop();
+ var dot=base.lastIndexOf(".");
+ var ext=dot>-1?base.slice(dot+1).toLowerCase():"";
+ var stem=dot>-1?base.slice(0,dot):base;
+ var parts=stem.split("--");
+ var cat,title;
+ if(parts.length>1){cat=parts[0].replace(/[-_]+/g," ").trim();title=parts.slice(1).join("--").replace(/[-_]+/g," ").trim()}
+ else{cat="Designs";title=stem.replace(/[-_]+/g," ").trim()}
+ if(!cat)cat="Designs"; if(!title)title="Untitled Design";
+ var type=(ext==="mp4"||ext==="webm")?"video":"image";
+ return {file:name,src:"designs/"+String(name).split("/").map(encodeURIComponent).join("/"),cat:cat,title:title,type:type,sample:false};
+}
+function designCats(){
+ var seen=[];
+ (designsData||[]).forEach(function(d){if(seen.indexOf(d.cat)===-1)seen.push(d.cat)});
+ return seen;
+}
+function renderDesignFilters(){
+ var cats=["all"].concat(designCats());
+ $("#designFilters").innerHTML=cats.map(function(c){
+  return '<button class="chip'+(activeDesignCat===c?" on":"")+'" data-dfilter="'+escHtml(c)+'">'+(c==="all"?"All Designs":escHtml(c))+'</button>';
+ }).join("");
+ $$("#designFilters .chip").forEach(function(b){b.onclick=function(){activeDesignCat=b.dataset.dfilter;renderDesignFilters();renderDesigns()}});
+}
+function renderDesigns(){
+ var q=($("#designSearch").value||"").toLowerCase().trim();
+ var list=(designsData||[]).filter(function(d){
+  return (activeDesignCat==="all"||d.cat===activeDesignCat)&&(!q||(d.title+" "+d.cat).toLowerCase().indexOf(q)>-1);
+ });
+ $("#designGrid").innerHTML=list.map(function(d){
+  var media=d.type==="video"
+   ? '<video src="'+escHtml(d.src)+'" controls preload="metadata" playsinline aria-label="'+escHtml(d.title)+'"></video>'
+   : '<a href="'+escHtml(d.src)+'" target="_blank" rel="noopener" aria-label="Open '+escHtml(d.title)+' full size"><img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"></a>';
+  return '<article class="design-card"><div class="media">'+media+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
+   +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · '+(d.type==="video"?"Video":"Picture")+' · Free design</p>'
+   +'<a class="dl" href="'+escHtml(d.src)+'" download>Download free ↓</a></div></article>';
+ }).join("");
+ $("#designEmpty").style.display=list.length?"none":"block";
+}
+function useSampleDesigns(){
+ designsData=SAMPLE_DESIGNS.slice();
+ $("#designNote").hidden=false;
+ renderDesignFilters();renderDesigns();
+}
+function loadDesigns(){
+ if(designsLoaded)return;
+ designsLoaded=true;
+ if(!window.fetch){useSampleDesigns();return}
+ fetch("designs.json").then(function(r){
+  if(!r.ok)throw new Error("no designs.json");
+  return r.json();
+ }).then(function(list){
+  if(!Array.isArray(list)||!list.length)throw new Error("empty");
+  var parsed=list.map(function(item){
+   var name=typeof item==="string"?item:(item&&(item.file||item.name||item.src));
+   return name?parseDesignFile(name):null;
+  }).filter(function(d){return d&&/\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(d.file)});
+  if(!parsed.length)throw new Error("none usable");
+  designsData=parsed;
+  $("#designNote").hidden=true;
+  renderDesignFilters();renderDesigns();
+ }).catch(function(){useSampleDesigns()});
+}
+$("#designSearch").addEventListener("input",renderDesigns);
 
 function openArticle(id){
  var p=POSTS.filter(function(x){return x.id===id})[0]||POSTS[0];
