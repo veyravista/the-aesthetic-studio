@@ -534,25 +534,45 @@ body.has-sticky-ad{padding-bottom:calc(336px + max(env(safe-area-inset-bottom,0p
 body.has-sticky-ad #toTop{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 /* In-feed 728x90 banner inside the gallery grid: a full-width row
-   after every 12 pictures, loaded only when it nears the viewport
+   after every 11 pictures, loaded only when it nears the viewport
    so the impression counts when it is actually seen. On desktop it
    shows at natural 728x90 size, centred. On narrower screens the
    slot shrinks to the screen width (keeping the 728/90 ratio) and
-   fitInfeed728() scales the banner down to fit inside it, so the
+   fitInfeedAd() scales the banner down to fit inside it, so the
    banner is always fully visible and never pushes the page wider
    than the screen. */
 .infeed-ad{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0;min-width:0}
 .infeed-ad-slot{width:min(728px,100%);aspect-ratio:728/90;flex:none;position:relative;overflow:hidden;background:var(--sand)}
 .infeed-ad-slot iframe{position:absolute;top:0;left:0;width:728px;height:90px;border:0;display:block;transform-origin:top left}
-/* Native banner card: sits in the centre slot of every third
+/* 300x250 banner card: sits in the centre slot of every third
    picture row, sized and styled exactly like a picture card (same
    3/4 media box, same body) so it blends into the gallery. The
-   native ad fills the media box; anything taller is clipped to
-   the picture shape. */
-.native-ad-card .native-ad-media{cursor:default}
-.native-ad-slot{position:absolute;inset:0;overflow:hidden}
-.native-ad-slot>div,.native-ad-slot iframe{max-width:100%}
-.native-ad-slot img{max-width:100%}
+   banner is injected directly into the media box (no srcdoc) and
+   fitGridAd() scales the 300x250 frame down to the card width,
+   centred in the picture shape, so it never overflows the card
+   on mobile or desktop. Loaded lazily near the viewport. */
+.grid-ad-card .grid-ad-media{cursor:default}
+.grid-ad-slot{position:absolute;inset:0;overflow:hidden;background:var(--sand)}
+.grid-ad-slot iframe{position:absolute;top:0;left:0;width:300px;height:250px;border:0;display:block;transform-origin:top left}
+/* Native banner at the very end of the website, just before the
+   footer/logo section: its cards sit side by side in one row
+   (four across, like the owner's sketch) inside a sideways-
+   scrollable strip, so visitors can swipe/scroll left and right
+   through them on mobile and desktop. The native container is
+   given a wide fixed width so Adsterra lays its cards out in a
+   row; the strip itself scrolls, never the page. */
+.native-end{padding-block:clamp(44px,7vw,72px);border-top:1px solid var(--line);background:var(--paper)}
+.native-end-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.native-end-head h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+.native-nav{display:flex;gap:10px}
+.native-nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--ivory);color:var(--wine-text);font-size:1.1rem;display:grid;place-items:center;transition:.25s}
+.native-nav button:hover{border-color:var(--gold);background:var(--wine);color:#f7ead9}
+.native-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:10px}
+.native-track{width:max-content;max-width:none}
+.native-container{width:1080px;max-width:none;min-height:260px;background:var(--ivory);border:1px solid var(--line);padding:16px}
+.native-container>div,.native-container iframe{max-width:100%}
+.native-hint{margin-top:10px;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:680px){.native-container{width:960px;min-height:240px;padding:12px}.native-end-head{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
 </style>
 </head>
@@ -942,6 +962,34 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
   </article>
 </div></div>
 </main>
+
+<!-- Native banner: at the end of the website, just before the
+     footer/logo section. Cards sit side by side in one row inside
+     a sideways-scrollable strip (swipe left/right on mobile,
+     scroll or use the arrows on desktop). The Adsterra script is
+     injected lazily when this section nears the viewport
+     (observeNativeEnd), into the exact container id Adsterra
+     gives, so the impression is a real view. -->
+<section class="native-end" id="nativeEnd" aria-label="Sponsored recommendations">
+  <div class="wrap">
+    <div class="native-end-head">
+      <div>
+        <p class="eyebrow">Sponsored</p>
+        <h2>You May Also <em>Like</em></h2>
+      </div>
+      <div class="native-nav">
+        <button type="button" id="nativePrev" aria-label="Scroll sponsored cards left">&larr;</button>
+        <button type="button" id="nativeNext" aria-label="Scroll sponsored cards right">&rarr;</button>
+      </div>
+    </div>
+    <div class="native-scroll" id="nativeScroll" tabindex="0" aria-label="Sponsored cards — scroll sideways to see more">
+      <div class="native-track">
+        <div id="container-f55961d9c67f8a14101b95075b4c947e" class="native-container"></div>
+      </div>
+    </div>
+    <p class="native-hint">Swipe or scroll sideways to see more &rarr;</p>
+  </div>
+</section>
 
 <footer>
   <div class="wrap">
@@ -1640,25 +1688,27 @@ function renderDesigns(){
  }
  var visible=list.slice(0,designVisibleCount);
  /* Build the grid with its two in-feed ads woven in:
-    - Native banner card in the CENTRE slot of every third picture
-      row (rows 3, 6, 9, ... of the 3-per-row layout), styled
-      exactly like a picture card.
-    - 728x90 banner as a full-width row after every 12 pictures.
-    Row/column are tracked across both insertions, so the native
+    - 300x250 banner card (same banner as the picture viewer) in
+      the CENTRE slot of every third picture row (rows 3, 6, 9,
+      ... of the 3-per-row layout), styled exactly like a picture
+      card. (The native banner that sat here was not showing, so
+      it moved to the end of the website, before the footer.)
+    - 728x90 banner as a full-width row after every 11 pictures.
+    Row/column are tracked across both insertions, so the banner
     card stays in the centre even after a 728 row breaks the grid.
     Both ads load lazily when they near the viewport
     (observeInfeedAds), so their impressions are real views. */
  var gridHtml="",picRow=1,picCol=1;
- function nativeAdCard(){
-  return '<article class="design-card native-ad-card" aria-label="Advertisement">'
-   +'<div class="media native-ad-media"><div class="native-ad-slot" data-native-ad="1"></div>'
+ function gridAdCard(){
+  return '<article class="design-card grid-ad-card" aria-label="Advertisement">'
+   +'<div class="media grid-ad-media"><div class="grid-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div>'
    +'<span class="cat-tag">Sponsored</span></div>'
    +'<div class="body"><h3>You May Also Like</h3>'
    +'<div class="card-actions"><span class="dl">Sponsored</span></div></div></article>';
  }
  visible.forEach(function(d,idx){
   if(picCol===2&&picRow%3===0){
-   gridHtml+=nativeAdCard();
+   gridHtml+=gridAdCard();
    picCol=3;
   }
   /* d.src is already URL-encoded by designSrc(), so it is safe for the
@@ -1681,9 +1731,9 @@ function renderDesigns(){
    +engagementHtml(key,d.title)+'</div></article>';
   picCol++;
   if(picCol>3){picCol=1;picRow++}
-  /* 728x90 banner after every 12 pictures (not after the last
+  /* 728x90 banner after every 11 pictures (not after the last
      picture): full-width row, loaded lazily near the viewport. */
-  if((idx+1)%12===0&&idx+1<visible.length){
+  if((idx+1)%11===0&&idx+1<visible.length){
    gridHtml+='<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="4ec050740028bf24d2bd7360a50dbe06" data-ad-w="728" data-ad-h="90"></div></div>';
    if(picCol!==1){picRow++;picCol=1}
   }
@@ -2355,81 +2405,83 @@ function initDesignAds(){
  designAdsStarted=true;
  $$("#adsterraRow .adsterra-slot").forEach(function(slot){loadSlotAd(slot)});
 }
-/* In-feed ads (728x90 rows + native cards): load each one only
-   when it nears the viewport, so the impression counts when the
-   banner is actually seen while scrolling the gallery. */
+/* In-feed ads (728x90 rows + 300x250 centre cards): load each one
+   only when it nears the viewport, so the impression counts when
+   the banner is actually seen while scrolling the gallery. Both
+   are injected directly into their slot (queueAdsterra). */
 var infeedObserver=null;
 function loadInfeedAd(slot){
- if(slot.classList.contains("native-ad-slot")){queueNativeAd(slot);return}
  loadSlotAd(slot);
- /* The 728 iframe appears a moment after its script runs; fit it
-    to the slot width as soon as it lands (and on resize below). */
- [300,900,2000,4000].forEach(function(ms){setTimeout(function(){fitInfeed728(slot)},ms)});
+ /* The banner iframe appears a moment after its script runs; fit
+    it to the slot as soon as it lands (and on resize below). */
+ [300,900,2000,4000].forEach(function(ms){setTimeout(function(){fitInfeedAd(slot)},ms)});
 }
-/* Scale a 728x90 banner to its slot: natural size on desktop,
-   shrunk proportionally on mobile so the whole banner stays
-   inside the screen width, centred, with no page overflow. */
-function fitInfeed728(slot){
+/* Fit an in-feed banner to its slot. 728x90: natural size on
+   desktop, shrunk proportionally on mobile so the whole banner
+   stays inside the screen width with no page overflow. 300x250
+   centre card: scaled down to the picture-card width and centred
+   in the card's media box, so it looks like a picture card. */
+function fitInfeedAd(slot){
  if(!slot)return;
  var f=slot.querySelector("iframe");
  if(!f)return;
- var scale=Math.min(1,slot.clientWidth/728);
+ var w=parseInt(slot.getAttribute("data-ad-w"),10)||728;
+ var h=parseInt(slot.getAttribute("data-ad-h"),10)||90;
+ var scale=Math.min(1,slot.clientWidth/w);
  f.style.transform="scale("+scale+")";
+ if(slot.classList.contains("grid-ad-slot")){
+  f.style.left=Math.max(0,(slot.clientWidth-w*scale)/2)+"px";
+  f.style.top=Math.max(0,(slot.clientHeight-h*scale)/2)+"px";
+ }
 }
 var fitResizeTimer=null;
 window.addEventListener("resize",function(){
  clearTimeout(fitResizeTimer);
  fitResizeTimer=setTimeout(function(){
-  $$("#designGrid .infeed-ad-slot").forEach(fitInfeed728);
+  $$("#designGrid .infeed-ad-slot,#designGrid .grid-ad-slot").forEach(fitInfeedAd);
  },150);
 });
-/* Native banner: Adsterra's code is their script plus a container
-   div whose id is "container-<key>", and the script fills the
-   container it finds by that exact id. The gallery has several
-   native cards, so they are filled one at a time through this
-   queue: a card gets the exact container id, the script is
-   injected into that card, and once the ad has landed the
-   container is renamed to a unique id so the next card can use
-   the exact id in its turn. Every native card therefore fills,
-   each with its own impression, exactly like a picture card. */
+/* Native banner at the end of the website, just before the
+   footer/logo section: Adsterra's code is their script plus a
+   container div whose id is "container-<key>" (that exact div is
+   in the markup above the footer), and the script fills it with
+   side-by-side cards. The container sits in a sideways-scrollable
+   strip, so visitors swipe/scroll left and right through the
+   cards. Loaded lazily, once, when the section nears the
+   viewport, so the impression is a real view. */
 var NATIVE_AD_KEY="f55961d9c67f8a14101b95075b4c947e";
-var nativeQueue=[],nativeLoading=false,nativeSeq=0;
-function queueNativeAd(slot){
- if(!slot||slot.dataset.adLoaded)return;
- slot.dataset.adLoaded="1";
- nativeQueue.push(slot);
- pumpNativeQueue();
-}
-function pumpNativeQueue(){
- if(nativeLoading||!nativeQueue.length)return;
- var slot=nativeQueue.shift();
- if(!document.contains(slot)){pumpNativeQueue();return}
- nativeLoading=true;
- var box=document.createElement("div");
- box.id="container-"+NATIVE_AD_KEY;
- slot.appendChild(box);
+var nativeEndLoaded=false;
+function loadNativeEnd(){
+ if(nativeEndLoaded)return;
+ var box=document.getElementById("container-"+NATIVE_AD_KEY);
+ if(!box)return;
+ nativeEndLoaded=true;
  var sc=document.createElement("script");
  sc.async=true;
  sc.setAttribute("fetchpriority","high");
  sc.setAttribute("data-cfasync","false");
  sc.src="https://carwheelcn.com/21/"+NATIVE_AD_KEY;
- slot.appendChild(sc);
- var started=Date.now();
- (function waitFill(){
-  var filled=box.childElementCount>0||slot.querySelector("iframe");
-  if(filled||!document.contains(slot)||Date.now()-started>8000){
-   /* Free the exact id for the next native card; the ad that
-      already landed in this card stays exactly as it is. */
-   box.id="container-"+NATIVE_AD_KEY+"-"+(++nativeSeq);
-   nativeLoading=false;
-   pumpNativeQueue();
-   return;
-  }
-  setTimeout(waitFill,300);
- })();
+ box.parentNode.insertBefore(sc,box);
+}
+function observeNativeEnd(){
+ var sec=$("#nativeEnd");
+ if(!sec)return;
+ if(!("IntersectionObserver" in window)){loadNativeEnd();return}
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+   if(e.isIntersecting){loadNativeEnd();io.disconnect()}
+  });
+ },{rootMargin:"400px 0px"});
+ io.observe(sec);
+ var strip=$("#nativeScroll");
+ if(strip){
+  var step=function(){return Math.min(560,strip.clientWidth*0.85)};
+  $("#nativePrev").addEventListener("click",function(){strip.scrollBy({left:-step(),behavior:"smooth"})});
+  $("#nativeNext").addEventListener("click",function(){strip.scrollBy({left:step(),behavior:"smooth"})});
+ }
 }
 function observeInfeedAds(){
- var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded]),#designGrid .native-ad-slot:not([data-ad-loaded])");
+ var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded]),#designGrid .grid-ad-slot:not([data-ad-loaded])");
  if(!slots.length)return;
  if(!("IntersectionObserver" in window)){slots.forEach(loadInfeedAd);return}
  if(!infeedObserver){
@@ -2467,6 +2519,7 @@ $("#stickyAdClose").addEventListener("click",function(){
  stickyDismissed=true;hideStickyAd();
 });
 
+observeNativeEnd();
 route();
 </script>
 </body>
