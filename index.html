@@ -555,25 +555,53 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
 .grid-ad-slot{position:absolute;inset:0;overflow:hidden;background:var(--sand)}
 .grid-ad-slot iframe{position:absolute;top:0;left:0;width:300px;height:250px;border:0;display:block;transform-origin:top left}
 /* Native banner at the very end of the website, just before the
-   footer/logo section: its cards sit side by side in one row
-   (four across, like the owner's sketch) inside a sideways-
-   scrollable strip, so visitors can swipe/scroll left and right
-   through them on mobile and desktop. The native container is
-   given a wide fixed width so Adsterra lays its cards out in a
-   row; the strip itself scrolls, never the page. */
+   footer/logo section, set the normal way: one full-width
+   container and Adsterra lays its own cards out inside it
+   responsively, exactly as their code sets it. No sideways
+   strip, no fixed wide width, no arrows. */
 .native-end{padding-block:clamp(44px,7vw,72px);border-top:1px solid var(--line);background:var(--paper)}
-.native-end-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.native-end-head{margin-bottom:24px}
 .native-end-head h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
-.native-nav{display:flex;gap:10px}
-.native-nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--ivory);color:var(--wine-text);font-size:1.1rem;display:grid;place-items:center;transition:.25s}
-.native-nav button:hover{border-color:var(--gold);background:var(--wine);color:#f7ead9}
-.native-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:10px}
-.native-track{width:max-content;max-width:none}
-.native-container{width:1080px;max-width:none;min-height:260px;background:var(--ivory);border:1px solid var(--line);padding:16px}
+.native-container{width:100%;max-width:100%}
 .native-container>div,.native-container iframe{max-width:100%}
-.native-hint{margin-top:10px;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-@media(max-width:680px){.native-container{width:960px;min-height:240px;padding:12px}.native-end-head{margin-bottom:18px}}
+@media(max-width:680px){.native-end-head{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
+
+/* Compact design cards: the picture stays the hero and the footer
+   under it is close and short — title on ONE line (ellipsis),
+   Download Free + Share as small pills in ONE row, Like + Comment
+   as small pills in ONE row, tight padding. This applies to the
+   centre 300x250 ad card too, whose footer mirrors the same rows
+   so it reads as a picture card, never an empty box. */
+.design-card .body{padding:9px 10px 10px;gap:6px}
+.design-card h3{font-size:.9rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.design-card .card-actions{flex-wrap:nowrap;gap:6px;margin-top:0}
+.design-card .card-actions .dl{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 8px;font-size:.6rem;letter-spacing:.01em;text-transform:none;font-weight:500;min-height:28px;transition:.25s}
+.design-card .card-actions a.dl:hover{background:var(--wine);color:#f7ead9;border-color:var(--wine)}
+.design-card .share-btn{flex:0 1 auto;white-space:nowrap;padding:5px 9px;font-size:.6rem;letter-spacing:.01em;text-transform:none;font-weight:500;min-height:28px;height:28px;gap:5px}
+.design-card .share-btn svg{width:12px;height:12px}
+.design-card .engage-row{flex-wrap:nowrap;gap:6px;margin-top:0;padding-top:7px}
+.design-card .engage-btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:5px 8px;font-size:.6rem;letter-spacing:.01em;text-transform:none;font-weight:500;min-height:28px;gap:5px}
+.design-card .engage-btn svg{width:13px;height:13px}
+.design-card .engage-btn .count{font-size:.74rem}
+.design-card .engage-btn .engage-label{display:none}
+.design-card .ad-look{pointer-events:none}
+@media(max-width:680px){
+  .design-card .body{padding:7px 7px 8px;gap:5px}
+  .design-card h3{font-size:.78rem}
+  .design-card .card-actions{gap:5px}
+  .design-card .card-actions .dl{padding:4px 5px;font-size:.56rem;min-height:26px}
+  /* On the narrow 3-per-row phone card the Share pill is its icon
+     only (full label stays in the aria-label) so Download Free +
+     Share truly fit on one line without wrapping or shrinking
+     the text past reading. */
+  .design-card .share-btn{flex:none;padding:4px 8px;min-height:26px;height:26px}
+  .design-card .share-btn .share-label{display:none}
+  .design-card .engage-row{gap:5px;padding-top:6px}
+  .design-card .engage-btn{padding:4px 4px;font-size:.6rem;min-height:26px;gap:4px}
+  .design-card .engage-btn svg{width:12px;height:12px}
+  .design-card .engage-btn .count{font-size:.7rem}
+}
 </style>
 </head>
 <body>
@@ -964,30 +992,19 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
 </main>
 
 <!-- Native banner: at the end of the website, just before the
-     footer/logo section. Cards sit side by side in one row inside
-     a sideways-scrollable strip (swipe left/right on mobile,
-     scroll or use the arrows on desktop). The Adsterra script is
-     injected lazily when this section nears the viewport
-     (observeNativeEnd), into the exact container id Adsterra
-     gives, so the impression is a real view. -->
+     footer/logo section, set the normal way — one full-width
+     container and Adsterra lays its cards out inside it, exactly
+     as their code sets it. The Adsterra script is injected lazily
+     when this section nears the viewport (observeNativeEnd), into
+     the exact container id Adsterra gives, so the impression is
+     a real view. -->
 <section class="native-end" id="nativeEnd" aria-label="Sponsored recommendations">
   <div class="wrap">
     <div class="native-end-head">
-      <div>
-        <p class="eyebrow">Sponsored</p>
-        <h2>You May Also <em>Like</em></h2>
-      </div>
-      <div class="native-nav">
-        <button type="button" id="nativePrev" aria-label="Scroll sponsored cards left">&larr;</button>
-        <button type="button" id="nativeNext" aria-label="Scroll sponsored cards right">&rarr;</button>
-      </div>
+      <p class="eyebrow">Sponsored</p>
+      <h2>You May Also <em>Like</em></h2>
     </div>
-    <div class="native-scroll" id="nativeScroll" tabindex="0" aria-label="Sponsored cards — scroll sideways to see more">
-      <div class="native-track">
-        <div id="container-f55961d9c67f8a14101b95075b4c947e" class="native-container"></div>
-      </div>
-    </div>
-    <p class="native-hint">Swipe or scroll sideways to see more &rarr;</p>
+    <div id="container-f55961d9c67f8a14101b95075b4c947e" class="native-container"></div>
   </div>
 </section>
 
@@ -1511,8 +1528,8 @@ function engagementHtml(key,title){
  var s=engagementCache[key]||loadEngagement(key);
  var liked=loadEngagement(key).liked;
  return '<div class="engage-row">'
-  +'<button type="button" class="engage-btn like-btn'+(liked?" on":"")+'" data-like-design="'+escHtml(key)+'" aria-pressed="'+(liked?"true":"false")+'" aria-label="Like '+escHtml(title)+'">'+HEART_SVG+' Like <span class="count" data-like-count>'+s.likes+'</span></button>'
-  +'<button type="button" class="engage-btn comment-btn" data-comment-toggle="'+escHtml(key)+'" aria-expanded="false" aria-label="Comments on '+escHtml(title)+'">'+COMMENT_SVG+' Comment <span class="count" data-comment-count>'+s.comments.length+'</span></button>'
+  +'<button type="button" class="engage-btn like-btn'+(liked?" on":"")+'" data-like-design="'+escHtml(key)+'" aria-pressed="'+(liked?"true":"false")+'" title="Like" aria-label="Like '+escHtml(title)+'">'+HEART_SVG+'<span class="engage-label">Like</span> <span class="count" data-like-count>'+s.likes+'</span></button>'
+  +'<button type="button" class="engage-btn comment-btn" data-comment-toggle="'+escHtml(key)+'" aria-expanded="false" title="Comment" aria-label="Comments on '+escHtml(title)+'">'+COMMENT_SVG+'<span class="engage-label">Comment</span> <span class="count" data-comment-count>'+s.comments.length+'</span></button>'
   +'</div>'
   +'<div class="comment-panel" data-comment-panel hidden>'
   +'<div class="comment-list" data-comment-list>'+commentListHtml(s.comments)+'</div>'
@@ -1703,8 +1720,18 @@ function renderDesigns(){
   return '<article class="design-card grid-ad-card" aria-label="Advertisement">'
    +'<div class="media grid-ad-media"><div class="grid-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div>'
    +'<span class="cat-tag">Sponsored</span></div>'
-   +'<div class="body"><h3>You May Also Like</h3>'
-   +'<div class="card-actions"><span class="dl">Sponsored</span></div></div></article>';
+   /* Same compact footer as a picture card — one-line title,
+      Sponsored + Share row, Like + Comment row — so the banner
+      card blends into the gallery with no empty box under it.
+      These are look-alike spans, not buttons: the only real
+      action on this card is the banner itself. */
+   +'<div class="body"><h3 title="You May Also Like">You May Also Like</h3>'
+   +'<div class="card-actions"><span class="dl ad-look">Sponsored</span>'
+   +'<span class="share-btn ad-look" aria-hidden="true">'+SHARE_SVG+'<span class="share-label">Share</span></span></div>'
+   +'<div class="engage-row" aria-hidden="true">'
+   +'<span class="engage-btn ad-look">'+HEART_SVG+'<span class="engage-label">Like</span> <span class="count">0</span></span>'
+   +'<span class="engage-btn ad-look">'+COMMENT_SVG+'<span class="engage-label">Comment</span> <span class="count">0</span></span>'
+   +'</div></div></article>';
  }
  visible.forEach(function(d,idx){
   if(picCol===2&&picRow%3===0){
@@ -1723,11 +1750,11 @@ function renderDesigns(){
   var fallback='<div class="media-fallback" role="img" aria-label="'+escHtml(d.title)+'"><span class="mf-mark">AS</span><span class="mf-title">'+escHtml(d.title)+'</span><span class="mf-note">Preview unavailable</span></div>';
   var key=d.file||d.title;
   gridHtml+='<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media" data-open-design="'+escHtml(key)+'" role="button" tabindex="0" aria-label="Open '+escHtml(d.title)+'">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
-   +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · Picture · Free design</p>'
+   +'<div class="body"><h3 title="'+escHtml(d.title)+'">'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · Picture · Free design</p>'
    /* Download Free opens the Adsterra Smartlink (new tab) on every
       picture card; the label stays "Download Free". */
-   +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free \u2193</a>'
-   +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div>'
+   +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free</a>'
+   +'<button class="share-btn" data-share-design="'+escHtml(key)+'" title="Share" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+'<span class="share-label">Share</span></button></div>'
    +engagementHtml(key,d.title)+'</div></article>';
   picCol++;
   if(picCol>3){picCol=1;picRow++}
@@ -2442,13 +2469,12 @@ window.addEventListener("resize",function(){
  },150);
 });
 /* Native banner at the end of the website, just before the
-   footer/logo section: Adsterra's code is their script plus a
-   container div whose id is "container-<key>" (that exact div is
-   in the markup above the footer), and the script fills it with
-   side-by-side cards. The container sits in a sideways-scrollable
-   strip, so visitors swipe/scroll left and right through the
-   cards. Loaded lazily, once, when the section nears the
-   viewport, so the impression is a real view. */
+   footer/logo section, set the normal way: Adsterra's code is
+   their script plus a container div whose id is
+   "container-<key>" (that exact div is in the markup above the
+   footer, full width), and the script fills it and lays its
+   cards out itself. Loaded lazily, once, when the section nears
+   the viewport, so the impression is a real view. */
 var NATIVE_AD_KEY="f55961d9c67f8a14101b95075b4c947e";
 var nativeEndLoaded=false;
 function loadNativeEnd(){
@@ -2473,12 +2499,6 @@ function observeNativeEnd(){
   });
  },{rootMargin:"400px 0px"});
  io.observe(sec);
- var strip=$("#nativeScroll");
- if(strip){
-  var step=function(){return Math.min(560,strip.clientWidth*0.85)};
-  $("#nativePrev").addEventListener("click",function(){strip.scrollBy({left:-step(),behavior:"smooth"})});
-  $("#nativeNext").addEventListener("click",function(){strip.scrollBy({left:step(),behavior:"smooth"})});
- }
 }
 function observeInfeedAds(){
  var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded]),#designGrid .grid-ad-slot:not([data-ad-loaded])");
