@@ -366,14 +366,15 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .adsterra-slot{flex:1 1 0;min-width:0;max-width:160px;aspect-ratio:160/300;position:relative;overflow:hidden}
 .adsterra-slot iframe{position:absolute;top:0;left:0;width:160px;height:300px;border:0;display:block;transform-origin:top left}
 .designs-tools{max-width:1240px;margin:36px auto 0}
-/* Design cards are ONE fixed small size on EVERY device — mobile,
-   tablet, laptop and desktop alike: 160px wide, picture/video
-   160x213 (3/4). Wider screens simply fit more cards per row;
-   the cards themselves never grow. */
-.designs-grid{display:grid;grid-template-columns:repeat(auto-fill,160px);justify-content:center;gap:12px;max-width:1240px;margin:0 auto;padding:8px 0 26px}
-.design-card{width:160px;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
+/* Design cards stay small on every device and always fill the row
+   edge to edge — no leftover side gaps. Desktop/tablet fit as many
+   ~150px+ columns as the width allows and stretch them to fill;
+   mobile is exactly 3 per row (1+2+3, see the 680px query below).
+   Pictures and videos share the same 3/4 media box. */
+.designs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:1240px;margin:0 auto;padding:8px 0 26px}
+.design-card{min-width:0;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
 .design-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--gold)}
-.design-card .media{width:160px;height:213px;aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--sand);cursor:pointer}
+.design-card .media{width:100%;aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--sand);cursor:pointer}
 .design-card .media img,.design-card .media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .design-card .media .play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(44,10,20,.78);border:1px solid var(--gold);color:#f7ead9;display:grid;place-items:center;font-size:.95rem;pointer-events:none;padding-left:3px}
 .design-card .media .media-fallback{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:34px 12px 16px;background:linear-gradient(160deg,var(--sand),var(--cream));color:var(--ink)}
@@ -392,19 +393,24 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .designs-note code{background:var(--cream);border:1px solid var(--line);padding:1px 7px;font-size:.85em;color:var(--wine-text)}
 @media(max-width:1540px){.hcta .btn{display:none}nav.main{gap:18px}}
 @media(max-width:680px){
-  #view-designs .wrap{padding:0 14px}
+  #view-designs .wrap{padding:0 10px}
   .designs-hero{padding-top:36px}
   .designs-hero h1{font-size:2.15rem}
   .side-tab{padding:14px 7px;font-size:.6rem;letter-spacing:.18em}
   .btn.designs-cta{width:100%;justify-content:center}
-}
-/* Only on screens too narrow for two 160px cards side by side do the
-   two columns shrink just enough to fit — still 2 per row (1+2 /
-   3+4 / 5+6), never any sideways scroll. */
-@media(max-width:357px){
-  .designs-grid{grid-template-columns:repeat(2,minmax(0,160px));gap:10px}
-  .design-card{width:auto}
-  .design-card .media{width:100%;height:auto}
+  /* Mobile gallery: exactly 3 pictures/videos per row (1+2+3),
+     filling the full width with only the small page padding and
+     8px gutters — no side gaps, no sideways scroll. */
+  .designs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .design-card .body{padding:8px 8px 10px}
+  .design-card h3{font-size:.8rem}
+  .design-card .media .cat-tag{top:6px;left:6px;font-size:.44rem;padding:3px 6px}
+  .design-card .media .play-badge{width:36px;height:36px;font-size:.8rem}
+  .design-card .dl{font-size:.52rem;letter-spacing:.08em}
+  .design-card .card-actions .share-btn{padding:5px 8px;font-size:.5rem;letter-spacing:.08em;min-height:30px}
+  .design-card .engage-row{gap:5px;margin-top:6px;padding-top:8px}
+  .design-card .engage-btn{padding:5px 7px;font-size:.5rem;letter-spacing:.04em;min-height:30px}
+  .design-card .engage-btn .count{font-size:.72rem}
 }
 
 /* share options (website, designs, videos, tools) */
@@ -427,7 +433,7 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .rel-wrap{position:relative}
 .rel-wrap .rel{height:100%;padding-right:58px}
 .rel-share{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:38px;height:38px}
-/* Card actions sized for the fixed 160px card — same on all devices. */
+/* Card actions sized for the small design cards. */
 .design-card .card-actions{gap:6px;margin-top:4px}
 .design-card .share-btn{padding:6px 11px;font-size:.56rem;letter-spacing:.14em;min-height:32px}
 @media(max-width:680px){
@@ -478,12 +484,22 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .dv-caption span{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold2)}
 .dv-close{position:absolute;top:-14px;right:-14px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--wine);color:#f7ead9;font-size:1.25rem;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow)}
 .dv-close:hover{background:var(--wine2)}
-.dv-ad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--paper);border:1px solid var(--gold);box-shadow:0 30px 70px -18px rgba(0,0,0,.85);padding:10px}
+/* Fixed to the viewport centre (not the picture) and sized so the
+   whole 300x250 banner — plus its Cancel button — is always fully
+   on screen, never clipped, on phone and desktop alike. */
+.dv-ad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:var(--paper);border:1px solid var(--gold);box-shadow:0 30px 70px -18px rgba(0,0,0,.85);padding:10px}
 .dv-ad[hidden]{display:none}
-.dv-ad-slot{width:min(300px,calc(100vw - 56px));aspect-ratio:300/250;position:relative;overflow:hidden;background:var(--sand)}
+.dv-ad-slot{width:min(300px,calc(100vw - 52px),calc((100dvh - 110px)*1.2));aspect-ratio:300/250;position:relative;overflow:hidden;background:var(--sand)}
 .dv-ad-slot iframe{position:absolute;top:0;left:0;width:300px;height:250px;border:0;display:block;transform-origin:top left}
-.dv-ad-cancel{position:absolute;top:-16px;right:-12px;z-index:5;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;min-height:40px;box-shadow:var(--shadow)}
+.dv-ad-cancel{position:absolute;top:-16px;right:-10px;z-index:5;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;min-height:40px;box-shadow:var(--shadow);white-space:nowrap}
 .dv-ad-cancel:hover{background:var(--wine2)}
+/* While the ~2s impression wait runs, Cancel is visibly counting
+   down and cannot be tapped yet. */
+.dv-ad-cancel:disabled{background:#4a3a3f;color:#e8d7ca;cursor:wait;opacity:.92}
+.dv-ad-cancel:disabled:hover{background:#4a3a3f}
+.dv-ad-wait{height:4px;background:var(--sand);margin-top:10px;overflow:hidden}
+.dv-ad-wait i{display:block;height:100%;width:0;background:var(--gold)}
+.dv-ad-wait.done{display:none}
 @media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
 </style>
 </head>
@@ -915,8 +931,9 @@ nav.main a.designs-link:hover{background:var(--wine2)}
     <figcaption class="dv-caption"><b id="dvTitle"></b><span id="dvCat"></span></figcaption>
     <button type="button" class="dv-close" id="dvClose" aria-label="Close viewer">&times;</button>
     <div class="dv-ad" id="dvAd" role="dialog" aria-label="Advertisement">
-      <button type="button" class="dv-ad-cancel" id="dvAdCancel" aria-label="Cancel advertisement">&#10005; Cancel</button>
+      <button type="button" class="dv-ad-cancel" id="dvAdCancel" aria-label="Cancel advertisement" disabled>&#10005; Cancel in 2s</button>
       <div class="dv-ad-slot" id="dvAdSlot"></div>
+      <div class="dv-ad-wait" id="dvAdWait" aria-hidden="true"><i id="dvAdWaitBar"></i></div>
     </div>
   </figure>
 </div>
@@ -1438,27 +1455,57 @@ $("#designSearch").addEventListener("input",renderDesigns);
 
 /* ---------- design viewer + in-viewer ads ----------
    Clicking any picture/video in the 18+ gallery opens it in the
-   viewer. On every open, the Adsterra 300x250 banner appears
-   centred in front of the picture/video (which stays visible
-   behind it) with a Cancel button; cancelling the banner leaves
-   the picture/video open to view. The banner lives in its own
-   srcdoc iframe because atOptions is a global, and a fresh iframe
-   is created on each open so the banner shows every time.
-   The Adsterra Social Bar script is injected once, the first time
-   a viewer opens — never on the gallery, home page or tools — so
-   it appears over the picture/video while viewing; how often it
-   then re-appears is governed by Adsterra's own timing.
-   The Monetag Vignette likewise loads on the first viewer open
+   viewer. On every open, a FRESH Adsterra 300x250 banner appears
+   centred in the viewport in front of the picture/video (which
+   stays visible behind it). Its Cancel button counts down ~2
+   seconds before it can be tapped, so the banner gets real
+   viewable time for its impression; cancelling then leaves the
+   picture/video open to view. The banner lives in its own srcdoc
+   iframe because atOptions is a global, and a fresh iframe is
+   created on each open so the banner loads anew every time.
+   The Adsterra Social Bar is likewise re-injected FRESH on every
+   viewer open: the previous script and every element it added to
+   the page are removed first, then the script loads again, so it
+   attempts to show inside every picture/video viewer instead of
+   only the first two or three. It is removed again when the
+   viewer closes — never on the gallery, home page or tools.
+   (Adsterra may still apply its own frequency cap on top.)
+   The Monetag Vignette loads on the first viewer open
    (see loadDesignVignette) and nowhere else.
    Delegated on the grid, so all of this applies automatically to
    every current and future upload. */
-var designSocialBarLoaded=false,dvReturnFocus=null;
+var dvReturnFocus=null,dvSocialScript=null,dvSocialNodes=[],dvSocialObserver=null;
+function removeDesignSocialBar(){
+ if(dvSocialObserver){dvSocialObserver.disconnect();dvSocialObserver=null}
+ dvSocialNodes.forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n)});
+ dvSocialNodes=[];
+ if(dvSocialScript&&dvSocialScript.parentNode)dvSocialScript.parentNode.removeChild(dvSocialScript);
+ dvSocialScript=null;
+ $$('script[src*="c8bb372b3bcd62774599bd7391249861"]').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});
+}
 function loadDesignSocialBar(){
- if(designSocialBarLoaded)return;
- designSocialBarLoaded=true;
+ removeDesignSocialBar();
  var s=document.createElement("script");
  s.setAttribute("data-cfasync","false");
+ s.setAttribute("data-design-social-bar","1");
  s.src="https://carwheelcn.com/14/c8bb372b3bcd62774599bd7391249861";
+ dvSocialScript=s;
+ /* Track every top-level element the Social Bar adds while the
+    viewer is open, so the next open (or closing) can remove them
+    all before a fresh copy is injected. */
+ if(window.MutationObserver){
+  dvSocialObserver=new MutationObserver(function(muts){
+   muts.forEach(function(m){
+    Array.prototype.slice.call(m.addedNodes).forEach(function(n){
+     if(n===s||n.nodeType!==1)return;
+     if(n.id==="designViewer"||n.id==="toast"||n.id==="toTop")return;
+     if(n.tagName==="SCRIPT"&&/n6wxm|vignette/i.test(n.src||""))return;
+     if(dvSocialNodes.indexOf(n)<0)dvSocialNodes.push(n);
+    });
+   });
+  });
+  dvSocialObserver.observe(document.body,{childList:true});
+ }
  document.body.appendChild(s);
 }
 function fitDvAd(){
@@ -1466,8 +1513,14 @@ function fitDvAd(){
  var f=slot.querySelector("iframe");if(!f)return;
  var w=slot.clientWidth;if(w)f.style.transform="scale("+(w/300)+")";
 }
+var dvAdTimers=[];
+function clearDvAdTimers(){
+ dvAdTimers.forEach(function(t){clearTimeout(t);clearInterval(t)});
+ dvAdTimers=[];
+}
 function showDvBanner(){
- var slot=$("#dvAdSlot"),ad=$("#dvAd");
+ var slot=$("#dvAdSlot"),ad=$("#dvAd"),cancel=$("#dvAdCancel"),wait=$("#dvAdWait"),bar=$("#dvAdWaitBar");
+ clearDvAdTimers();
  slot.innerHTML="";
  var f=document.createElement("iframe");
  f.title="Advertisement";
@@ -1479,6 +1532,31 @@ function showDvBanner(){
  slot.appendChild(f);
  ad.hidden=false;
  fitDvAd();
+ if(window.requestAnimationFrame)requestAnimationFrame(fitDvAd);
+ /* ~2 seconds of viewable time before Cancel can be tapped, so
+    the impression registers; the button counts down meanwhile. */
+ var waitMs=2000,started=Date.now();
+ cancel.disabled=true;
+ cancel.innerHTML="&#10005; Cancel in 2s";
+ cancel.setAttribute("aria-label","Cancel advertisement, available in 2 seconds");
+ wait.classList.remove("done");
+ bar.style.transition="none";bar.style.width="0";
+ if(window.requestAnimationFrame)requestAnimationFrame(function(){
+  bar.style.transition="width "+waitMs+"ms linear";bar.style.width="100%";
+ });
+ var tick=setInterval(function(){
+  var left=Math.ceil((waitMs-(Date.now()-started))/1000);
+  if(left>0)cancel.innerHTML="&#10005; Cancel in "+left+"s";
+ },200);
+ dvAdTimers.push(tick);
+ dvAdTimers.push(setTimeout(function(){
+  clearInterval(tick);
+  cancel.disabled=false;
+  cancel.innerHTML="&#10005; Cancel";
+  cancel.setAttribute("aria-label","Cancel advertisement");
+  wait.classList.add("done");
+  if(!$("#designViewer").hidden&&!ad.hidden)cancel.focus();
+ },waitMs));
 }
 function openDesignViewer(d,trigger){
  var viewer=$("#designViewer"),media=$("#dvMedia");
@@ -1502,21 +1580,27 @@ function openDesignViewer(d,trigger){
  showDvBanner();
  loadDesignVignette();
  loadDesignSocialBar();
- $("#dvAdCancel").focus();
+ /* Cancel enables itself (and takes focus) after the countdown. */
+ $("#dvClose").focus();
 }
 function closeDesignViewer(){
  var viewer=$("#designViewer");
  if(viewer.hidden)return;
+ clearDvAdTimers();
+ removeDesignSocialBar();
  var v=$("#dvMedia video");
  if(v){v.pause();v.removeAttribute("src");v.load()}
  $("#dvMedia").innerHTML="";
  $("#dvAdSlot").innerHTML="";
+ $("#dvAd").hidden=true;
  viewer.hidden=true;
  document.body.style.overflow="";
  if(dvReturnFocus&&dvReturnFocus.focus)dvReturnFocus.focus();
  dvReturnFocus=null;
 }
 $("#dvAdCancel").addEventListener("click",function(){
+ if(this.disabled)return;
+ clearDvAdTimers();
  $("#dvAd").hidden=true;
  $("#dvAdSlot").innerHTML="";
  $("#dvClose").focus();
@@ -1527,7 +1611,10 @@ $("#designViewer").addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){
  if(e.key!=="Escape"||$("#designViewer").hidden)return;
- if(!$("#dvAd").hidden){$("#dvAdCancel").click()}
+ if(!$("#dvAd").hidden){
+  /* During the impression countdown Escape waits with Cancel. */
+  if(!$("#dvAdCancel").disabled)$("#dvAdCancel").click();
+ }
  else closeDesignViewer();
 });
 window.addEventListener("resize",function(){if(!$("#designViewer").hidden)fitDvAd()});
