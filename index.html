@@ -475,7 +475,9 @@ nav.main a.designs-link:hover{background:var(--wine2)}
    only, leaving the picture/video open to view. */
 .design-viewer{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px}
 .design-viewer[hidden]{display:none}
-.dv-backdrop{position:absolute;inset:0;background:rgba(18,4,9,.86);backdrop-filter:blur(3px)}
+/* Light backdrop, no blur: the opened picture/video stays clearly
+   visible behind and around the centred banner. */
+.dv-backdrop{position:absolute;inset:0;background:rgba(18,4,9,.45)}
 .dv-stage{position:relative;z-index:1;margin:0;max-width:min(92vw,860px);display:flex;flex-direction:column;align-items:center;gap:12px}
 .dv-media{display:grid;place-items:center;max-width:100%}
 .dv-media img,.dv-media video{max-width:100%;max-height:calc(100dvh - 150px);width:auto;height:auto;object-fit:contain;display:block;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);background:#12060a}
@@ -487,14 +489,19 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 /* Fixed to the viewport centre (not the picture) and sized so the
    whole 300x250 banner — plus its Cancel button — is always fully
    on screen, never clipped, on phone and desktop alike. */
-.dv-ad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:var(--paper);border:1px solid var(--gold);box-shadow:0 30px 70px -18px rgba(0,0,0,.85);padding:10px}
+.dv-ad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:var(--paper);border:1px solid var(--gold);box-shadow:0 30px 70px -18px rgba(0,0,0,.85);padding:6px}
 .dv-ad[hidden]{display:none}
-.dv-ad-slot{width:min(300px,calc(100vw - 52px),calc((100dvh - 110px)*1.2));aspect-ratio:300/250;position:relative;overflow:hidden;background:var(--sand)}
-.dv-ad-slot iframe{position:absolute;top:0;left:0;width:300px;height:250px;border:0;display:block;transform-origin:top left}
+/* Exact 300x250 slot: the banner is injected directly into this
+   container (no srcdoc iframe, no scaling, no clipping), so the
+   whole banner shows at its real size in the centre. */
+.dv-ad-slot{width:300px;height:250px;position:relative;overflow:visible;background:var(--sand)}
+.dv-ad-slot iframe{width:300px;height:250px;border:0;display:block}
+@media(max-width:340px){.dv-ad{padding:2px}}
 .dv-ad-cancel{position:absolute;top:-16px;right:-10px;z-index:5;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;min-height:40px;box-shadow:var(--shadow);white-space:nowrap}
 .dv-ad-cancel:hover{background:var(--wine2)}
-/* While the ~2s impression wait runs, Cancel is visibly counting
-   down and cannot be tapped yet. */
+/* Cancel stays hidden for the first 3 seconds so the banner shows
+   in full first; then the button appears and can be tapped. */
+.dv-ad-cancel[hidden]{display:none}
 .dv-ad-cancel:disabled{background:#4a3a3f;color:#e8d7ca;cursor:wait;opacity:.92}
 .dv-ad-cancel:disabled:hover{background:#4a3a3f}
 .dv-ad-wait{height:4px;background:var(--sand);margin-top:10px;overflow:hidden}
@@ -931,7 +938,7 @@ nav.main a.designs-link:hover{background:var(--wine2)}
     <figcaption class="dv-caption"><b id="dvTitle"></b><span id="dvCat"></span></figcaption>
     <button type="button" class="dv-close" id="dvClose" aria-label="Close viewer">&times;</button>
     <div class="dv-ad" id="dvAd" role="dialog" aria-label="Advertisement">
-      <button type="button" class="dv-ad-cancel" id="dvAdCancel" aria-label="Cancel advertisement" disabled>&#10005; Cancel in 2s</button>
+      <button type="button" class="dv-ad-cancel" id="dvAdCancel" aria-label="Cancel advertisement" disabled hidden>&#10005; Cancel</button>
       <div class="dv-ad-slot" id="dvAdSlot"></div>
       <div class="dv-ad-wait" id="dvAdWait" aria-hidden="true"><i id="dvAdWaitBar"></i></div>
     </div>
@@ -1455,63 +1462,71 @@ $("#designSearch").addEventListener("input",renderDesigns);
 
 /* ---------- design viewer + in-viewer ads ----------
    Clicking any picture/video in the 18+ gallery opens it in the
-   viewer. On every open, a FRESH Adsterra 300x250 banner appears
-   centred in the viewport in front of the picture/video (which
-   stays visible behind it). Its Cancel button counts down ~2
-   seconds before it can be tapped, so the banner gets real
-   viewable time for its impression; cancelling then leaves the
-   picture/video open to view. The banner lives in its own srcdoc
-   iframe because atOptions is a global, and a fresh iframe is
-   created on each open so the banner loads anew every time.
-   The Adsterra Social Bar is likewise re-injected FRESH on every
-   viewer open: the previous script and every element it added to
-   the page are removed first, then the script loads again, so it
-   attempts to show inside every picture/video viewer instead of
-   only the first two or three. It is removed again when the
-   viewer closes — never on the gallery, home page or tools.
-   (Adsterra may still apply its own frequency cap on top.)
+   viewer. On every open, a FRESH Adsterra 300x250 banner shows in
+   full, centred in the viewport in front of the picture/video
+   (which stays clearly visible behind it). The banner is injected
+   DIRECTLY into the page exactly as Adsterra gives the code —
+   window.atOptions, then their script inside the visible 300x250
+   container — NOT inside a srcdoc iframe, which stopped it
+   filling. The Cancel button appears after 3 seconds; cancelling
+   leaves the picture/video open to view.
+   The Adsterra Social Bar script is likewise injected directly
+   when the viewer opens, so it shows over the picture while it is
+   being viewed (after the banner is cancelled). Its injected
+   elements are NEVER deleted: deleting them broke re-showing,
+   because the loaded script will not initialise a second time.
+   Instead they are hidden when the viewer closes and shown again
+   on the next open, and a fresh script is appended on every open
+   without touching unknown page elements. It never shows on the
+   gallery, home page or tools.
+   (Adsterra may still apply its own frequency cap / no-fill.)
    The Monetag Vignette loads on the first viewer open
    (see loadDesignVignette) and nowhere else.
    Delegated on the grid, so all of this applies automatically to
    every current and future upload. */
-var dvReturnFocus=null,dvSocialScript=null,dvSocialNodes=[],dvSocialObserver=null;
-function removeDesignSocialBar(){
+var dvReturnFocus=null,dvSocialNodes=[],dvSocialObserver=null,dvSocialTrackTimer=null;
+function revealDesignSocialBar(){
+ dvSocialNodes.forEach(function(n){
+  if(!n)return;
+  if(!n.parentNode)document.body.appendChild(n);
+  if(n.style)n.style.removeProperty("display");
+ });
+}
+function hideDesignSocialBar(){
  if(dvSocialObserver){dvSocialObserver.disconnect();dvSocialObserver=null}
- dvSocialNodes.forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n)});
- dvSocialNodes=[];
- if(dvSocialScript&&dvSocialScript.parentNode)dvSocialScript.parentNode.removeChild(dvSocialScript);
- dvSocialScript=null;
- $$('script[src*="c8bb372b3bcd62774599bd7391249861"]').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});
+ if(dvSocialTrackTimer){clearTimeout(dvSocialTrackTimer);dvSocialTrackTimer=null}
+ dvSocialNodes.forEach(function(n){
+  if(n&&n.style)n.style.setProperty("display","none","important");
+ });
 }
 function loadDesignSocialBar(){
- removeDesignSocialBar();
- var s=document.createElement("script");
- s.setAttribute("data-cfasync","false");
- s.setAttribute("data-design-social-bar","1");
- s.src="https://carwheelcn.com/14/c8bb372b3bcd62774599bd7391249861";
- dvSocialScript=s;
- /* Track every top-level element the Social Bar adds while the
-    viewer is open, so the next open (or closing) can remove them
-    all before a fresh copy is injected. */
- if(window.MutationObserver){
+ /* Show the already-loaded bar again, then append a fresh copy of
+    the script so Adsterra can also trigger a new one. Nothing the
+    script injected before is removed. */
+ revealDesignSocialBar();
+ if(window.MutationObserver&&!dvSocialObserver){
   dvSocialObserver=new MutationObserver(function(muts){
    muts.forEach(function(m){
     Array.prototype.slice.call(m.addedNodes).forEach(function(n){
-     if(n===s||n.nodeType!==1)return;
+     if(n.nodeType!==1||n.tagName==="SCRIPT")return;
      if(n.id==="designViewer"||n.id==="toast"||n.id==="toTop")return;
-     if(n.tagName==="SCRIPT"&&/n6wxm|vignette/i.test(n.src||""))return;
      if(dvSocialNodes.indexOf(n)<0)dvSocialNodes.push(n);
     });
    });
   });
   dvSocialObserver.observe(document.body,{childList:true});
+  /* Only track what arrives shortly after injection, so unrelated
+     page elements added later are never hidden/shown by us. */
+  dvSocialTrackTimer=setTimeout(function(){
+   if(dvSocialObserver){dvSocialObserver.disconnect();dvSocialObserver=null}
+   dvSocialTrackTimer=null;
+  },8000);
  }
+ var s=document.createElement("script");
+ s.setAttribute("data-cfasync","false");
+ s.setAttribute("data-design-social-bar","1");
+ s.src="https://carwheelcn.com/14/c8bb372b3bcd62774599bd7391249861";
  document.body.appendChild(s);
-}
-function fitDvAd(){
- var slot=$("#dvAdSlot");if(!slot)return;
- var f=slot.querySelector("iframe");if(!f)return;
- var w=slot.clientWidth;if(w)f.style.transform="scale("+(w/300)+")";
 }
 var dvAdTimers=[];
 function clearDvAdTimers(){
@@ -1522,40 +1537,39 @@ function showDvBanner(){
  var slot=$("#dvAdSlot"),ad=$("#dvAd"),cancel=$("#dvAdCancel"),wait=$("#dvAdWait"),bar=$("#dvAdWaitBar");
  clearDvAdTimers();
  slot.innerHTML="";
- var f=document.createElement("iframe");
- f.title="Advertisement";
- f.width=300;f.height=250;f.scrolling="no";
- f.srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>"
-  +"<script>atOptions={'key':'bf182177fbbcd66f7ed39a7bb4866805','format':'iframe','height':250,'width':300,'params':{}};<\/script>"
-  +"<script data-cfasync='false' src='https://carwheelcn.com/22/bf182177fbbcd66f7ed39a7bb4866805'><\/script>"
-  +"</body></html>";
- slot.appendChild(f);
  ad.hidden=false;
- fitDvAd();
- if(window.requestAnimationFrame)requestAnimationFrame(fitDvAd);
- /* ~2 seconds of viewable time before Cancel can be tapped, so
-    the impression registers; the button counts down meanwhile. */
- var waitMs=2000,started=Date.now();
+ /* Direct injection, exactly as Adsterra gives the 300x250 code:
+    set atOptions, then load their script inside the centred
+    300x250 container. Fresh on every picture/video open. */
+ window.atOptions={
+  'key':'bf182177fbbcd66f7ed39a7bb4866805',
+  'format':'iframe',
+  'height':250,
+  'width':300,
+  'params':{}
+ };
+ var s=document.createElement("script");
+ s.setAttribute("data-cfasync","false");
+ s.src="https://carwheelcn.com/22/bf182177fbbcd66f7ed39a7bb4866805";
+ slot.appendChild(s);
+ /* The banner shows in full first; the Cancel button appears
+    after 3 seconds, so the impression registers. */
+ var waitMs=3000;
  cancel.disabled=true;
- cancel.innerHTML="&#10005; Cancel in 2s";
- cancel.setAttribute("aria-label","Cancel advertisement, available in 2 seconds");
+ cancel.hidden=true;
+ cancel.innerHTML="&#10005; Cancel";
+ cancel.setAttribute("aria-label","Cancel advertisement, available in 3 seconds");
  wait.classList.remove("done");
  bar.style.transition="none";bar.style.width="0";
  if(window.requestAnimationFrame)requestAnimationFrame(function(){
   bar.style.transition="width "+waitMs+"ms linear";bar.style.width="100%";
  });
- var tick=setInterval(function(){
-  var left=Math.ceil((waitMs-(Date.now()-started))/1000);
-  if(left>0)cancel.innerHTML="&#10005; Cancel in "+left+"s";
- },200);
- dvAdTimers.push(tick);
  dvAdTimers.push(setTimeout(function(){
-  clearInterval(tick);
   cancel.disabled=false;
-  cancel.innerHTML="&#10005; Cancel";
+  cancel.hidden=false;
   cancel.setAttribute("aria-label","Cancel advertisement");
   wait.classList.add("done");
-  if(!$("#designViewer").hidden&&!ad.hidden)cancel.focus();
+  if(!$("#designViewer").hidden&&!ad.hidden)cancel.focus({preventScroll:true});
  },waitMs));
 }
 function openDesignViewer(d,trigger){
@@ -1580,14 +1594,14 @@ function openDesignViewer(d,trigger){
  showDvBanner();
  loadDesignVignette();
  loadDesignSocialBar();
- /* Cancel enables itself (and takes focus) after the countdown. */
+ /* Cancel appears (and takes focus) after 3 seconds. */
  $("#dvClose").focus();
 }
 function closeDesignViewer(){
  var viewer=$("#designViewer");
  if(viewer.hidden)return;
  clearDvAdTimers();
- removeDesignSocialBar();
+ hideDesignSocialBar();
  var v=$("#dvMedia video");
  if(v){v.pause();v.removeAttribute("src");v.load()}
  $("#dvMedia").innerHTML="";
@@ -1599,10 +1613,15 @@ function closeDesignViewer(){
  dvReturnFocus=null;
 }
 $("#dvAdCancel").addEventListener("click",function(){
- if(this.disabled)return;
+ if(this.disabled||this.hidden)return;
  clearDvAdTimers();
  $("#dvAd").hidden=true;
  $("#dvAdSlot").innerHTML="";
+ /* Banner cancelled: the picture/video is now viewed with the
+    Social Bar showing over it. Reveal the loaded bar, and if it
+    has not produced anything yet, inject the script once more. */
+ revealDesignSocialBar();
+ if(!dvSocialNodes.length)loadDesignSocialBar();
  $("#dvClose").focus();
 });
 $("#dvClose").addEventListener("click",closeDesignViewer);
@@ -1612,12 +1631,11 @@ $("#designViewer").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
  if(e.key!=="Escape"||$("#designViewer").hidden)return;
  if(!$("#dvAd").hidden){
-  /* During the impression countdown Escape waits with Cancel. */
-  if(!$("#dvAdCancel").disabled)$("#dvAdCancel").click();
+  /* During the 3-second wait Escape waits with Cancel. */
+  if(!$("#dvAdCancel").disabled&&!$("#dvAdCancel").hidden)$("#dvAdCancel").click();
  }
  else closeDesignViewer();
 });
-window.addEventListener("resize",function(){if(!$("#designViewer").hidden)fitDvAd()});
 function openDesignFromMedia(el){
  if(!el||el.classList.contains("is-broken"))return;
  var key=el.getAttribute("data-open-design");
