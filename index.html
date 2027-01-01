@@ -359,12 +359,19 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .designs-hero .lead{margin:0 auto}
 .age-badge{display:inline-block;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:7px 18px;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
 /* Adsterra 160x300 banners: 1+2+3 in ONE row above the 18+ pill,
-   never stacked or wrapped — desktop and mobile alike. Each slot
-   keeps the 160:300 ratio and shrinks with the screen; the iframe
-   inside is scaled down proportionally by fitAdsterraRow(). */
-.adsterra-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;width:100%;max-width:496px;margin:0 auto 26px}
-.adsterra-slot{flex:1 1 0;min-width:0;max-width:160px;aspect-ratio:160/300;position:relative;overflow:hidden}
-.adsterra-slot iframe{position:absolute;top:0;left:0;width:160px;height:300px;border:0;display:block;transform-origin:top left}
+   never stacked or wrapped. Each banner renders at its natural
+   160x300 size with NO CSS transform scaling and NO srcdoc iframe —
+   shrinking a banner or hiding it in a srcdoc frame stops Adsterra
+   counting it as viewable, so impressions never register. The code
+   is injected directly into each slot (see queueAdsterra) only when
+   this page is opened. On screens narrower than the full row the
+   row itself scrolls sideways (scroll-safe: the page never does),
+   so every banner can still be seen at full size. */
+.adsterra-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;width:100%;max-width:496px;margin:0 auto 26px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.adsterra-row::-webkit-scrollbar{display:none}
+.adsterra-slot{flex:0 0 160px;width:160px;height:300px;position:relative;overflow:hidden;scroll-snap-align:center;background:var(--sand)}
+.adsterra-slot iframe{width:160px;height:300px;border:0;display:block}
+@media(max-width:540px){.adsterra-row{justify-content:flex-start}}
 .designs-tools{max-width:1240px;margin:36px auto 0}
 /* Design cards stay small on every device and always fill the row
    edge to edge — no leftover side gaps. Desktop/tablet fit as many
@@ -507,6 +514,26 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .dv-ad-wait{height:4px;background:var(--sand);margin-top:10px;overflow:hidden}
 .dv-ad-wait i{display:block;height:100%;width:0;background:var(--gold)}
 .dv-ad-wait.done{display:none}
+/* Sticky bottom banner (18+ gallery only): the 160x300 banner at
+   natural size, fixed to the bottom centre while scrolling the
+   gallery so it stays fully in view and its impression counts.
+   It appears only after scrolling into the gallery, can be closed
+   with its button, and body padding keeps page content clear of it. */
+.sticky-ad{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:65;background:var(--paper);border:1px solid var(--gold);box-shadow:0 24px 50px -18px rgba(46,8,18,.65);padding:6px}
+.sticky-ad[hidden]{display:none}
+.sticky-ad-slot{width:160px;height:300px;overflow:hidden;background:var(--sand)}
+.sticky-ad-slot iframe{width:160px;height:300px;border:0;display:block}
+.sticky-ad-close{position:absolute;top:-14px;right:-12px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:var(--wine);color:#f7ead9;font-size:1rem;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow)}
+.sticky-ad-close:hover{background:var(--wine2)}
+body.has-sticky-ad{padding-bottom:calc(336px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.has-sticky-ad #toTop{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* In-feed 300x250 banner inside the gallery grid: a full-width row
+   after every 12 cards, natural size, loaded only when it nears the
+   viewport so the impression counts when it is actually seen. */
+.infeed-ad{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0}
+.infeed-ad-slot{width:300px;height:250px;flex:none;overflow:hidden;background:var(--sand)}
+.infeed-ad-slot iframe{width:300px;height:250px;border:0;display:block}
 @media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
 </style>
 </head>
@@ -699,13 +726,14 @@ nav.main a.designs-link:hover{background:var(--wine2)}
   <div class="wrap">
     <div class="designs-hero">
       <!-- Adsterra banner 160x300, three times in one row (1+2+3) above
-           the 18+ pill. Each slot is its own isolated iframe (srcdoc)
-           because atOptions is a global — three inline copies in this
-           page would overwrite each other and only one would load. -->
+           the 18+ pill. The code is injected DIRECTLY into each slot
+           at natural size when this page opens (queueAdsterra) — no
+           srcdoc iframe and no transform scaling, both of which stop
+           Adsterra counting the banner as viewable. -->
       <div class="adsterra-row" id="adsterraRow" aria-label="Advertisements">
-        <div class="adsterra-slot"><iframe title="Advertisement 1" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
-        <div class="adsterra-slot"><iframe title="Advertisement 2" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
-        <div class="adsterra-slot"><iframe title="Advertisement 3" width="160" height="300" scrolling="no" loading="lazy" srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'e7b2cc464d19949870193d15719be9db','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync='false' src='https://carwheelcn.com/22/e7b2cc464d19949870193d15719be9db'></script></body></html>"></iframe></div>
+        <div class="adsterra-slot" data-ad-key="e7b2cc464d19949870193d15719be9db" data-ad-w="160" data-ad-h="300"></div>
+        <div class="adsterra-slot" data-ad-key="e7b2cc464d19949870193d15719be9db" data-ad-w="160" data-ad-h="300"></div>
+        <div class="adsterra-slot" data-ad-key="e7b2cc464d19949870193d15719be9db" data-ad-w="160" data-ad-h="300"></div>
       </div>
       <span class="age-badge">18+ · Adults only</span>
       <h1>More Free <em>18+ Designs</em></h1>
@@ -727,6 +755,13 @@ nav.main a.designs-link:hover{background:var(--wine2)}
       <b>Fresh designs are on their way</b>
       <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply drop each file into its category folder, like <code>designs/Hot/any-name.jpg</code> or <code>designs/Fashion/clip.mp4</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture and video also gets its own Like and Comment options automatically.</p>
     </div>
+  </div>
+  <!-- Sticky bottom 160x300 banner: gallery page only (it lives inside
+       this view, so it can never show on home/tools), appears after
+       scrolling into the gallery, close button dismisses it. -->
+  <div class="sticky-ad" id="stickyAd" hidden role="complementary" aria-label="Advertisement">
+    <button type="button" class="sticky-ad-close" id="stickyAdClose" aria-label="Close advertisement">&times;</button>
+    <div class="sticky-ad-slot" id="stickyAdSlot" data-ad-key="e7b2cc464d19949870193d15719be9db" data-ad-w="160" data-ad-h="300"></div>
   </div>
 </div>
 
@@ -1147,6 +1182,7 @@ function loadDesignVignette(){
 function showView(id){
  $$(".view").forEach(function(v){v.classList.toggle("active",v.id===id)});
  var st=$(".side-tab");if(st)st.style.display=(id==="view-designs")?"none":"";
+ if(id==="view-designs")initDesignAds();else hideStickyAd();
  $("#drawer").classList.remove("open");$("#burger").setAttribute("aria-expanded","false");
  window.scrollTo(0,0);
 }
@@ -1502,7 +1538,7 @@ function renderDesigns(){
  var list=(designsData||[]).filter(function(d){
   return (activeDesignCat==="all"||d.cat===activeDesignCat)&&(!q||(d.title+" "+d.cat).toLowerCase().indexOf(q)>-1);
  });
- $("#designGrid").innerHTML=list.map(function(d){
+ $("#designGrid").innerHTML=list.map(function(d,idx){
   /* d.src is already URL-encoded by designSrc(), so it is safe for the
      image/video src, the open-full-size link and the download link.
      If the file still cannot load, onerror swaps the broken media
@@ -1522,8 +1558,12 @@ function renderDesigns(){
       picture/video card; the label stays "Download Free". */
    +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free ↓</a>'
    +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div>'
-   +engagementHtml(key,d.title)+'</div></article>';
+   +engagementHtml(key,d.title)+'</div></article>'
+   /* In-feed 300x250 banner after every 12 cards (not after the last
+      card): full-width row, loaded lazily when near the viewport. */
+   +((idx+1)%12===0&&idx+1<list.length?'<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div></div>':"");
  }).join("");
+ observeInfeedAds();
  /* Catch failures that fired before handlers attached (e.g. cached 404s)
     and video source errors, which do not always bubble to <video>. */
  $$("#designGrid .media img").forEach(function(img){
@@ -1664,21 +1704,13 @@ function showDvBanner(){
  var slot=$("#dvAdSlot"),ad=$("#dvAd"),cancel=$("#dvAdCancel"),wait=$("#dvAdWait"),bar=$("#dvAdWaitBar");
  clearDvAdTimers();
  slot.innerHTML="";
+ delete slot.dataset.adLoaded;
  ad.hidden=false;
- /* Direct injection, exactly as Adsterra gives the 300x250 code:
-    set atOptions, then load their script inside the centred
-    300x250 container. Fresh on every picture/video open. */
- window.atOptions={
-  'key':'bf182177fbbcd66f7ed39a7bb4866805',
-  'format':'iframe',
-  'height':250,
-  'width':300,
-  'params':{}
- };
- var s=document.createElement("script");
- s.setAttribute("data-cfasync","false");
- s.src="https://carwheelcn.com/22/bf182177fbbcd66f7ed39a7bb4866805";
- slot.appendChild(s);
+ /* Direct injection at natural 300x250 size, centred in the
+    viewport in front of the picture/video, fresh on every open.
+    Goes through the shared queue (priority) so atOptions is never
+    overwritten by another banner loading at the same moment. */
+ queueAdsterra(slot,"bf182177fbbcd66f7ed39a7bb4866805",300,250,true);
  /* The banner shows in full first; the Cancel button appears
     after 3 seconds, so the impression registers. */
  var waitMs=3000;
@@ -2138,24 +2170,96 @@ renderTools();renderJump();
  });
 })();
 
-/* Adsterra 1+2+3 row: scale each fixed 160x300 iframe down to its
-   slot width so all three stay in one line on mobile too — no wrap,
-   no sideways scroll. Runs on resize and whenever the row's size
-   changes (including when the 18+ view first becomes visible). */
-(function(){
- var row=$("#adsterraRow");if(!row)return;
- function fit(){
-  $$(".adsterra-slot",row).forEach(function(slot){
-   var w=slot.clientWidth;if(!w)return;
-   var f=slot.querySelector("iframe");
-   if(f)f.style.transform="scale("+(w/160)+")";
-  });
+/* ---------- Adsterra banners: viewable direct injection ----------
+   Every banner (top 1+2+3 row, sticky bottom, in-feed, viewer
+   centre) is injected DIRECTLY into its slot at natural size,
+   exactly as Adsterra gives the code: window.atOptions, then their
+   script inside the visible container. No srcdoc iframes (the ad
+   cannot be attributed to this site from inside one) and no CSS
+   transform scaling (a shrunk banner is not counted as viewable) —
+   those two were why banners showed but impressions did not count.
+   atOptions is a single global, so loads are serialised through a
+   queue: each script finishes before the next banner sets its own
+   options. Banners load only when their page/position is actually
+   reached — top row on opening the gallery, sticky after scrolling
+   into it, in-feed when near the viewport, centre on picture open —
+   so every impression is a real one. */
+var adQueue=[],adLoading=false,designAdsStarted=false,stickyDismissed=false;
+function queueAdsterra(slot,key,w,h,priority){
+ if(!slot||slot.dataset.adLoaded)return;
+ slot.dataset.adLoaded="1";
+ var job={slot:slot,key:key,w:w,h:h};
+ if(priority)adQueue.unshift(job);else adQueue.push(job);
+ pumpAdQueue();
+}
+function pumpAdQueue(){
+ if(adLoading||!adQueue.length)return;
+ adLoading=true;
+ var job=adQueue.shift(),done=false;
+ function finish(){if(done)return;done=true;adLoading=false;pumpAdQueue()}
+ window.atOptions={'key':job.key,'format':'iframe','height':job.h,'width':job.w,'params':{}};
+ var s=document.createElement("script");
+ s.setAttribute("data-cfasync","false");
+ s.src="https://carwheelcn.com/22/"+job.key;
+ s.onload=finish;s.onerror=finish;
+ job.slot.appendChild(s);
+ /* Safety net only: if the script never reports back, do not let
+    one stuck banner block the rest of the queue forever. */
+ setTimeout(finish,8000);
+}
+function loadSlotAd(slot,priority){
+ if(!slot)return;
+ queueAdsterra(slot,slot.getAttribute("data-ad-key"),
+  parseInt(slot.getAttribute("data-ad-w"),10)||160,
+  parseInt(slot.getAttribute("data-ad-h"),10)||300,priority);
+}
+/* Top 1+2+3 row: load on first opening the gallery page, while the
+   row is at the top of the screen and fully in view. */
+function initDesignAds(){
+ if(designAdsStarted)return;
+ designAdsStarted=true;
+ $$("#adsterraRow .adsterra-slot").forEach(function(slot){loadSlotAd(slot)});
+}
+/* In-feed banners: load each one only when it nears the viewport. */
+var infeedObserver=null;
+function observeInfeedAds(){
+ var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded])");
+ if(!slots.length)return;
+ if(!("IntersectionObserver" in window)){slots.forEach(function(s){loadSlotAd(s)});return}
+ if(!infeedObserver){
+  infeedObserver=new IntersectionObserver(function(es){
+   es.forEach(function(e){
+    if(e.isIntersecting){loadSlotAd(e.target);infeedObserver.unobserve(e.target)}
+   });
+  },{rootMargin:"400px 0px"});
  }
- if("ResizeObserver" in window)new ResizeObserver(fit).observe(row);
- window.addEventListener("resize",fit);
- window.addEventListener("hashchange",function(){setTimeout(fit,60)});
- fit();
-})();
+ slots.forEach(function(s){infeedObserver.observe(s)});
+}
+/* Sticky bottom banner: gallery only, after scrolling into the
+   gallery; stays fully in view while scrolling; close dismisses it
+   for the rest of the visit. */
+function hideStickyAd(){
+ var ad=$("#stickyAd");if(ad)ad.hidden=true;
+ document.body.classList.remove("has-sticky-ad");
+}
+function maybeShowStickyAd(){
+ var ad=$("#stickyAd");if(!ad||stickyDismissed)return;
+ var onGallery=$("#view-designs").classList.contains("active");
+ var viewerOpen=!$("#designViewer").hidden;
+ if(onGallery&&!viewerOpen&&window.scrollY>500){
+  if(ad.hidden){
+   ad.hidden=false;
+   document.body.classList.add("has-sticky-ad");
+   loadSlotAd($("#stickyAdSlot"));
+  }
+ }else if(!onGallery||viewerOpen){
+  hideStickyAd();
+ }
+}
+window.addEventListener("scroll",maybeShowStickyAd,{passive:true});
+$("#stickyAdClose").addEventListener("click",function(){
+ stickyDismissed=true;hideStickyAd();
+});
 
 route();
 </script>
