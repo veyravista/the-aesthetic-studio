@@ -366,45 +366,45 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .adsterra-slot{flex:1 1 0;min-width:0;max-width:160px;aspect-ratio:160/300;position:relative;overflow:hidden}
 .adsterra-slot iframe{position:absolute;top:0;left:0;width:160px;height:300px;border:0;display:block;transform-origin:top left}
 .designs-tools{max-width:1240px;margin:36px auto 0}
-.designs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:8px 0 26px}
-.design-card{background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
+/* Design cards are ONE fixed small size on EVERY device — mobile,
+   tablet, laptop and desktop alike: 160px wide, picture/video
+   160x213 (3/4). Wider screens simply fit more cards per row;
+   the cards themselves never grow. */
+.designs-grid{display:grid;grid-template-columns:repeat(auto-fill,160px);justify-content:center;gap:12px;max-width:1240px;margin:0 auto;padding:8px 0 26px}
+.design-card{width:160px;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:.35s}
 .design-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--gold)}
-.design-card .media{aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--sand)}
-.design-card .media img,.design-card .media video{width:100%;height:100%;object-fit:cover;display:block}
-.design-card .media>a{display:block;width:100%;height:100%}
-.design-card .media .media-fallback{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:64px 28px 32px;background:linear-gradient(160deg,var(--sand),var(--cream));color:var(--ink)}
-.design-card .media .media-fallback .mf-mark{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--wine-text);border:1px solid var(--gold);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
-.design-card .media .media-fallback .mf-title{font-family:var(--serif);font-size:1.45rem;line-height:1.25;font-weight:500}
-.design-card .media .media-fallback .mf-note{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-.design-card .media.is-broken>a,.design-card .media.is-broken>video{display:none}
+.design-card .media{width:160px;height:213px;aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--sand);cursor:pointer}
+.design-card .media img,.design-card .media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.design-card .media .play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(44,10,20,.78);border:1px solid var(--gold);color:#f7ead9;display:grid;place-items:center;font-size:.95rem;pointer-events:none;padding-left:3px}
+.design-card .media .media-fallback{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:34px 12px 16px;background:linear-gradient(160deg,var(--sand),var(--cream));color:var(--ink)}
+.design-card .media .media-fallback .mf-mark{font-family:var(--serif);font-style:italic;font-size:.85rem;color:var(--wine-text);border:1px solid var(--gold);border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.design-card .media .media-fallback .mf-title{font-family:var(--serif);font-size:.95rem;line-height:1.25;font-weight:500}
+.design-card .media .media-fallback .mf-note{font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.design-card .media.is-broken>img,.design-card .media.is-broken>video,.design-card .media.is-broken .play-badge{display:none}
 .design-card .media.is-broken .media-fallback{display:flex}
-.design-card .media .cat-tag{position:absolute;top:14px;left:14px;z-index:2;background:rgba(44,10,20,.82);color:#f3e3cf;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;padding:6px 12px;font-weight:500;pointer-events:none}
-.design-card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.design-card h3{font-size:1.12rem;line-height:1.25}
-.design-card p{color:var(--muted);font-size:.88rem;flex:1}
-.design-card .dl{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--wine2-text);font-weight:500;padding:8px 0 0;display:inline-block}
+.design-card .media .cat-tag{position:absolute;top:8px;left:8px;z-index:2;background:rgba(44,10,20,.82);color:#f3e3cf;font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;font-weight:500;pointer-events:none}
+.design-card .body{padding:11px 12px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.design-card h3{font-size:.94rem;line-height:1.25}
+.design-card p{display:none}
+.design-card .dl{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--wine2-text);font-weight:500;display:inline-block}
 .designs-note{max-width:1240px;margin:0 auto 90px;border:1px dashed var(--gold);background:var(--paper);padding:24px 28px;color:var(--muted);font-size:.92rem}
 .designs-note b{font-family:var(--serif);font-size:1.15rem;font-weight:500;color:var(--wine-text);display:block;margin-bottom:6px}
 .designs-note code{background:var(--cream);border:1px solid var(--line);padding:1px 7px;font-size:.85em;color:var(--wine-text)}
 @media(max-width:1540px){.hcta .btn{display:none}nav.main{gap:18px}}
-@media(max-width:1020px){.designs-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
 @media(max-width:680px){
-  /* Mobile gallery: exactly 2 per row — 1+2 / 3+4 / 5+6 — small cards
-     for both pictures and videos, so many designs show at once. */
   #view-designs .wrap{padding:0 14px}
-  .designs-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .design-card .body{padding:11px 12px 13px;gap:3px}
-  .design-card h3{font-size:.94rem;line-height:1.25}
-  .design-card p{display:none}
-  .design-card .media .cat-tag{top:8px;left:8px;font-size:.5rem;letter-spacing:.16em;padding:4px 8px}
-  .design-card .media .media-fallback{padding:34px 12px 16px;gap:6px}
-  .design-card .media .media-fallback .mf-mark{width:38px;height:38px;font-size:.85rem}
-  .design-card .media .media-fallback .mf-title{font-size:.95rem}
-  .design-card .media .media-fallback .mf-note{font-size:.54rem}
   .designs-hero{padding-top:36px}
   .designs-hero h1{font-size:2.15rem}
   .side-tab{padding:14px 7px;font-size:.6rem;letter-spacing:.18em}
   .btn.designs-cta{width:100%;justify-content:center}
+}
+/* Only on screens too narrow for two 160px cards side by side do the
+   two columns shrink just enough to fit — still 2 per row (1+2 /
+   3+4 / 5+6), never any sideways scroll. */
+@media(max-width:357px){
+  .designs-grid{grid-template-columns:repeat(2,minmax(0,160px));gap:10px}
+  .design-card{width:auto}
+  .design-card .media{width:100%;height:auto}
 }
 
 /* share options (website, designs, videos, tools) */
@@ -427,17 +427,17 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .rel-wrap{position:relative}
 .rel-wrap .rel{height:100%;padding-right:58px}
 .rel-share{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:38px;height:38px}
+/* Card actions sized for the fixed 160px card — same on all devices. */
+.design-card .card-actions{gap:6px;margin-top:4px}
+.design-card .share-btn{padding:6px 11px;font-size:.56rem;letter-spacing:.14em;min-height:32px}
 @media(max-width:680px){
   .share-icon-btn{width:40px;height:40px}
-  .design-card .card-actions{gap:6px;margin-top:4px}
-  .design-card .dl{font-size:.58rem;letter-spacing:.16em}
-  .design-card .share-btn{padding:6px 11px;font-size:.56rem;letter-spacing:.14em;min-height:32px}
   .hero-cta .share-btn{padding:13px 22px;font-size:.68rem}
 }
 
 /* like + comment on every design picture/video */
-.engage-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
-.engage-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--wine2-text);border-radius:999px;padding:7px 13px;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:.25s;min-height:36px}
+.engage-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.engage-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--wine2-text);border-radius:999px;padding:6px 10px;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;transition:.25s;min-height:34px}
 .engage-btn:hover{border-color:var(--gold);color:var(--wine-text)}
 .engage-btn svg{pointer-events:none;flex:none}
 .engage-btn .count{font-size:.82rem;letter-spacing:0;font-weight:600}
@@ -456,17 +456,35 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .comment-form input,.comment-form textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;padding:10px 12px;outline:none;border-radius:0;resize:vertical}
 .comment-form input:focus,.comment-form textarea:focus{border-color:var(--gold)}
 .comment-form textarea{min-height:64px}
-.comment-post{align-self:flex-start;background:var(--wine);color:#f7ead9;border:1px solid var(--wine);border-radius:999px;padding:9px 20px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;min-height:38px;transition:.25s}
+.comment-post{width:100%;text-align:center;background:var(--wine);color:#f7ead9;border:1px solid var(--wine);border-radius:999px;padding:9px 20px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;min-height:38px;transition:.25s}
 .comment-post:hover{background:var(--wine2)}
-@media(max-width:680px){
-  .engage-row{gap:6px;margin-top:8px;padding-top:10px}
-  .engage-btn{padding:6px 10px;font-size:.56rem;letter-spacing:.1em;min-height:34px}
-  .engage-btn .count{font-size:.78rem}
-  .comment-list{max-height:200px}
-  .comment-item{padding:8px 10px}
-  .design-card .comment-item p{font-size:.86rem}
-  .comment-post{width:100%;text-align:center}
-}
+.engage-btn .count{font-size:.78rem}
+.comment-list{max-height:200px}
+.comment-item{padding:8px 10px}
+.design-card .comment-item p{font-size:.86rem}
+
+/* design viewer (lightbox): the opened picture/video, with the
+   Adsterra 300x250 banner centred in front of it. The picture stays
+   visible around/behind the banner; Cancel dismisses the banner
+   only, leaving the picture/video open to view. */
+.design-viewer{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px}
+.design-viewer[hidden]{display:none}
+.dv-backdrop{position:absolute;inset:0;background:rgba(18,4,9,.86);backdrop-filter:blur(3px)}
+.dv-stage{position:relative;z-index:1;margin:0;max-width:min(92vw,860px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.dv-media{display:grid;place-items:center;max-width:100%}
+.dv-media img,.dv-media video{max-width:100%;max-height:calc(100dvh - 150px);width:auto;height:auto;object-fit:contain;display:block;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);background:#12060a}
+.dv-caption{color:#f3e3cf;text-align:center;line-height:1.4}
+.dv-caption b{font-family:var(--serif);font-weight:500;font-size:1.15rem;display:block}
+.dv-caption span{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold2)}
+.dv-close{position:absolute;top:-14px;right:-14px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--wine);color:#f7ead9;font-size:1.25rem;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow)}
+.dv-close:hover{background:var(--wine2)}
+.dv-ad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--paper);border:1px solid var(--gold);box-shadow:0 30px 70px -18px rgba(0,0,0,.85);padding:10px}
+.dv-ad[hidden]{display:none}
+.dv-ad-slot{width:min(300px,calc(100vw - 56px));aspect-ratio:300/250;position:relative;overflow:hidden;background:var(--sand)}
+.dv-ad-slot iframe{position:absolute;top:0;left:0;width:300px;height:250px;border:0;display:block;transform-origin:top left}
+.dv-ad-cancel{position:absolute;top:-16px;right:-12px;z-index:5;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;min-height:40px;box-shadow:var(--shadow)}
+.dv-ad-cancel:hover{background:var(--wine2)}
+@media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -887,6 +905,21 @@ nav.main a.designs-link:hover{background:var(--wine2)}
     </div>
   </div>
 </footer>
+<!-- Design viewer: opened picture/video with the Adsterra 300x250
+     banner centred in front of it (picture visible behind). Cancel
+     dismisses the banner; the picture/video stays open. -->
+<div class="design-viewer" id="designViewer" hidden role="dialog" aria-modal="true" aria-label="Design viewer">
+  <div class="dv-backdrop" data-dv-close></div>
+  <figure class="dv-stage">
+    <div class="dv-media" id="dvMedia"></div>
+    <figcaption class="dv-caption"><b id="dvTitle"></b><span id="dvCat"></span></figcaption>
+    <button type="button" class="dv-close" id="dvClose" aria-label="Close viewer">&times;</button>
+    <div class="dv-ad" id="dvAd" role="dialog" aria-label="Advertisement">
+      <button type="button" class="dv-ad-cancel" id="dvAdCancel" aria-label="Cancel advertisement">&#10005; Cancel</button>
+      <div class="dv-ad-slot" id="dvAdSlot"></div>
+    </div>
+  </figure>
+</div>
 <a class="side-tab" href="#more-free-18-plus-designs" aria-label="Open More Free 18+ Designs">More Free 18+ Designs</a>
 <button id="toTop" aria-label="Back to top" hidden>↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -1325,14 +1358,19 @@ function renderDesigns(){
      If the file still cannot load, onerror swaps the broken media
      (and its alt text) for a clean placeholder showing the title. */
   var onErr=' onerror="this.closest(\'.media\').classList.add(\'is-broken\')"';
+  /* Clicking the picture/video opens it in the design viewer (see
+     openDesignViewer below) — for every current and future upload,
+     since cards are rendered from the designs folder list. */
   var media=d.type==="video"
-   ? '<video src="'+escHtml(d.src)+'" controls preload="metadata" playsinline aria-label="'+escHtml(d.title)+'"'+onErr+'></video>'
-   : '<a href="'+escHtml(d.src)+'" target="_blank" rel="noopener" aria-label="Open '+escHtml(d.title)+' full size"><img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"'+onErr+'></a>';
+   ? '<video src="'+escHtml(d.src)+'" preload="metadata" playsinline muted aria-label="'+escHtml(d.title)+'"'+onErr+'></video><span class="play-badge" aria-hidden="true">&#9654;</span>'
+   : '<img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"'+onErr+'>';
   var fallback='<div class="media-fallback" role="img" aria-label="'+escHtml(d.title)+'"><span class="mf-mark">AS</span><span class="mf-title">'+escHtml(d.title)+'</span><span class="mf-note">Preview unavailable</span></div>';
   var key=d.file||d.title;
-  return '<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
+  return '<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media" data-open-design="'+escHtml(key)+'" role="button" tabindex="0" aria-label="Open '+escHtml(d.title)+'">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
    +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · '+(d.type==="video"?"Video":"Picture")+' · Free design</p>'
-   +'<div class="card-actions"><a class="dl" href="'+escHtml(d.src)+'" download>Download free ↓</a>'
+   /* Download Free opens the Adsterra Smartlink (new tab) on every
+      picture/video card; the label stays "Download Free". */
+   +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free ↓</a>'
    +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div>'
    +engagementHtml(key,d.title)+'</div></article>';
  }).join("");
@@ -1397,15 +1435,116 @@ function loadDesigns(){
  }).catch(function(){useSampleDesigns()});
 }
 $("#designSearch").addEventListener("input",renderDesigns);
-/* The Vignette loads on the FIRST picture/video click inside the
-   18+ gallery (the media area of a design card — opening a picture
-   or playing a video), and is injected only once. Search, category
-   filters, Like, Comment, Share and Download clicks do not trigger
-   it, and clicks anywhere outside this view never trigger it.
-   Delegated on the grid so it keeps working as cards re-render. */
+
+/* ---------- design viewer + in-viewer ads ----------
+   Clicking any picture/video in the 18+ gallery opens it in the
+   viewer. On every open, the Adsterra 300x250 banner appears
+   centred in front of the picture/video (which stays visible
+   behind it) with a Cancel button; cancelling the banner leaves
+   the picture/video open to view. The banner lives in its own
+   srcdoc iframe because atOptions is a global, and a fresh iframe
+   is created on each open so the banner shows every time.
+   The Adsterra Social Bar script is injected once, the first time
+   a viewer opens — never on the gallery, home page or tools — so
+   it appears over the picture/video while viewing; how often it
+   then re-appears is governed by Adsterra's own timing.
+   The Monetag Vignette likewise loads on the first viewer open
+   (see loadDesignVignette) and nowhere else.
+   Delegated on the grid, so all of this applies automatically to
+   every current and future upload. */
+var designSocialBarLoaded=false,dvReturnFocus=null;
+function loadDesignSocialBar(){
+ if(designSocialBarLoaded)return;
+ designSocialBarLoaded=true;
+ var s=document.createElement("script");
+ s.setAttribute("data-cfasync","false");
+ s.src="https://carwheelcn.com/14/c8bb372b3bcd62774599bd7391249861";
+ document.body.appendChild(s);
+}
+function fitDvAd(){
+ var slot=$("#dvAdSlot");if(!slot)return;
+ var f=slot.querySelector("iframe");if(!f)return;
+ var w=slot.clientWidth;if(w)f.style.transform="scale("+(w/300)+")";
+}
+function showDvBanner(){
+ var slot=$("#dvAdSlot"),ad=$("#dvAd");
+ slot.innerHTML="";
+ var f=document.createElement("iframe");
+ f.title="Advertisement";
+ f.width=300;f.height=250;f.scrolling="no";
+ f.srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>"
+  +"<script>atOptions={'key':'bf182177fbbcd66f7ed39a7bb4866805','format':'iframe','height':250,'width':300,'params':{}};<\/script>"
+  +"<script data-cfasync='false' src='https://carwheelcn.com/22/bf182177fbbcd66f7ed39a7bb4866805'><\/script>"
+  +"</body></html>";
+ slot.appendChild(f);
+ ad.hidden=false;
+ fitDvAd();
+}
+function openDesignViewer(d,trigger){
+ var viewer=$("#designViewer"),media=$("#dvMedia");
+ dvReturnFocus=trigger||null;
+ media.innerHTML="";
+ if(d.type==="video"){
+  var v=document.createElement("video");
+  v.src=d.src;v.controls=true;v.autoplay=true;v.playsInline=true;
+  v.setAttribute("aria-label",d.title);
+  media.appendChild(v);
+  var p=v.play();if(p&&p.catch)p.catch(function(){});
+ }else{
+  var img=document.createElement("img");
+  img.src=d.src;img.alt=d.title;
+  media.appendChild(img);
+ }
+ $("#dvTitle").textContent=d.title;
+ $("#dvCat").textContent=d.cat+" · "+(d.type==="video"?"Video":"Picture")+" · Free design";
+ viewer.hidden=false;
+ document.body.style.overflow="hidden";
+ showDvBanner();
+ loadDesignVignette();
+ loadDesignSocialBar();
+ $("#dvAdCancel").focus();
+}
+function closeDesignViewer(){
+ var viewer=$("#designViewer");
+ if(viewer.hidden)return;
+ var v=$("#dvMedia video");
+ if(v){v.pause();v.removeAttribute("src");v.load()}
+ $("#dvMedia").innerHTML="";
+ $("#dvAdSlot").innerHTML="";
+ viewer.hidden=true;
+ document.body.style.overflow="";
+ if(dvReturnFocus&&dvReturnFocus.focus)dvReturnFocus.focus();
+ dvReturnFocus=null;
+}
+$("#dvAdCancel").addEventListener("click",function(){
+ $("#dvAd").hidden=true;
+ $("#dvAdSlot").innerHTML="";
+ $("#dvClose").focus();
+});
+$("#dvClose").addEventListener("click",closeDesignViewer);
+$("#designViewer").addEventListener("click",function(e){
+ if(e.target&&e.target.hasAttribute&&e.target.hasAttribute("data-dv-close"))closeDesignViewer();
+});
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Escape"||$("#designViewer").hidden)return;
+ if(!$("#dvAd").hidden){$("#dvAdCancel").click()}
+ else closeDesignViewer();
+});
+window.addEventListener("resize",function(){if(!$("#designViewer").hidden)fitDvAd()});
+function openDesignFromMedia(el){
+ if(!el||el.classList.contains("is-broken"))return;
+ var key=el.getAttribute("data-open-design");
+ var d=(designsData||[]).filter(function(x){return (x.file||x.title)===key})[0];
+ if(d)openDesignViewer(d,el);
+}
 $("#designGrid").addEventListener("click",function(e){
  if(!$("#view-designs").classList.contains("active"))return;
- if(e.target&&e.target.closest&&e.target.closest("#designGrid .media"))loadDesignVignette();
+ if(e.target&&e.target.closest)openDesignFromMedia(e.target.closest("#designGrid .media"));
+});
+$("#designGrid").addEventListener("keydown",function(e){
+ if(e.key!=="Enter"&&e.key!==" ")return;
+ var el=e.target&&e.target.closest?e.target.closest("#designGrid .media"):null;
+ if(el){e.preventDefault();openDesignFromMedia(el)}
 });
 
 function openArticle(id){
