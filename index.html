@@ -395,6 +395,11 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 .design-card h3{font-size:.94rem;line-height:1.25}
 .design-card p{display:none}
 .design-card .dl{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--wine2-text);font-weight:500;display:inline-block}
+.load-more-wrap{text-align:center;padding:6px 0 34px}
+.load-more-wrap[hidden]{display:none}
+.load-more-btn{display:inline-flex;align-items:center;gap:10px;background:var(--wine);color:#f7ead9;border:1px solid var(--gold);border-radius:999px;padding:16px 42px;font-size:.76rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;transition:.3s;box-shadow:0 18px 36px -16px rgba(94,18,36,.7)}
+.load-more-btn:hover{background:var(--wine2);transform:translateY(-2px)}
+.load-more-count{display:block;margin-top:12px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .designs-note{max-width:1240px;margin:0 auto 90px;border:1px dashed var(--gold);background:var(--paper);padding:24px 28px;color:var(--muted);font-size:.92rem}
 .designs-note b{font-family:var(--serif);font-size:1.15rem;font-weight:500;color:var(--wine-text);display:block;margin-bottom:6px}
 .designs-note code{background:var(--cream);border:1px solid var(--line);padding:1px 7px;font-size:.85em;color:var(--wine-text)}
@@ -750,10 +755,14 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
       <div class="filters" id="designFilters"></div>
     </div>
     <div class="designs-grid" id="designGrid"></div>
+    <div class="load-more-wrap" id="designLoadMoreWrap" hidden>
+      <button type="button" class="load-more-btn" id="designLoadMore">Load More Designs ↓</button>
+      <span class="load-more-count" id="designLoadMoreCount"></span>
+    </div>
     <div class="no-results" id="designEmpty" style="max-width:1080px;margin:0 auto 26px"><b>No designs match that yet.</b>Try a different word, or browse the full gallery above.</div>
     <div class="designs-note" id="designNote" hidden>
       <b>Fresh designs are on their way</b>
-      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply drop each file into its category folder, like <code>designs/Hot/any-name.jpg</code> or <code>designs/Fashion/clip.mp4</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture and video also gets its own Like and Comment options automatically.</p>
+      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply drop each file into its English category folder — <code>designs/Bikini/</code>, <code>designs/Lingerie/</code>, <code>designs/Swimsuit/</code>, <code>designs/Party Dress/</code>, <code>designs/Gym Look/</code>, <code>designs/Cosplay/</code>, <code>designs/Beach Girl/</code> or <code>designs/Hot Videos/</code> — like <code>designs/Bikini/any-name.jpg</code> or <code>designs/Hot Videos/clip.mp4</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture and video also gets its own Like and Comment options automatically.</p>
     </div>
   </div>
   <!-- Sticky bottom 160x300 banner: gallery page only (it lives inside
@@ -1220,13 +1229,51 @@ window.addEventListener("hashchange",route);
    still work: ["Fashion--Red-Saree-Look.jpg","Hot--1.jpg"].
    If the list is missing or empty, sample designs are shown. */
 var designsData=null,designsLoaded=false,activeDesignCat="all",pendingDesignKey=null;
+/* Worldwide English categories: these chips always show (in this
+   order) so visitors from the USA, UK, Canada, Europe, Pakistan,
+   India and everywhere else can pick a category in English.
+   Pictures/videos dropped into the matching designs/ folder
+   (e.g. designs/Bikini/, designs/Party Dress/, designs/Hot Videos/)
+   appear under that category automatically with an English title.
+   Any other category found in the designs list (Hot, Sexy, ...)
+   is added after these, exactly as before. */
+var DESIGN_CATEGORIES=["Bikini","Lingerie","Swimsuit","Party Dress","Gym Look","Cosplay","Beach Girl","Hot Videos"];
+/* Gallery pagination: only the first 24 designs show at first
+   (All Designs and every category alike); the Load More button
+   below the grid reveals the next 24 each click. Changing the
+   category or the search resets back to the first 24. */
+var DESIGN_PAGE_SIZE=24,designVisibleCount=DESIGN_PAGE_SIZE;
 var SAMPLE_DESIGNS=[
  {file:"",src:IMG.fashion,cat:"Fashion",title:"Editorial Fashion Look",type:"image",sample:true},
  {file:"",src:IMG.hero,cat:"Aesthetic",title:"Velour Evening Mood",type:"image",sample:true},
  {file:"",src:IMG.cinematic,cat:"Cinematic",title:"Cinematic Portrait Scene",type:"image",sample:true},
  {file:"",src:IMG.interior,cat:"Interior",title:"Blush Interior Design",type:"image",sample:true},
  {file:"",src:IMG.fashion,cat:"Fashion",title:"Soft Glam Styling",type:"image",sample:true},
- {file:"",src:IMG.hero,cat:"Aesthetic",title:"Burgundy And Blush Story",type:"image",sample:true}
+ {file:"",src:IMG.hero,cat:"Aesthetic",title:"Burgundy And Blush Story",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Bikini",title:"Bikini Beach Look 1",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Bikini",title:"Summer Bikini Style 2",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Bikini",title:"Poolside Bikini Edit 3",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Lingerie",title:"Elegant Lingerie Look 1",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Lingerie",title:"Silk Lingerie Edit 2",type:"image",sample:true},
+ {file:"",src:IMG.interior,cat:"Lingerie",title:"Romantic Lingerie Style 3",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Swimsuit",title:"Swimsuit Summer Look 1",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Swimsuit",title:"Beach Swimsuit Edit 2",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Swimsuit",title:"Poolside Swimsuit Style 3",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Party Dress",title:"Party Dress Glam Look 1",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Party Dress",title:"Evening Party Dress 2",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Party Dress",title:"Cocktail Party Edit 3",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Gym Look",title:"Gym Look Fitness Style 1",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Gym Look",title:"Workout Gym Edit 2",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Gym Look",title:"Sporty Gym Look 3",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Cosplay",title:"Cosplay Character Look 1",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Cosplay",title:"Anime Cosplay Edit 2",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Cosplay",title:"Fantasy Cosplay Style 3",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Beach Girl",title:"Beach Girl Summer Look 1",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Beach Girl",title:"Golden Beach Girl Edit 2",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Beach Girl",title:"Sunset Beach Style 3",type:"image",sample:true},
+ {file:"",src:IMG.cinematic,cat:"Hot Videos",title:"Hot Video Look 1",type:"image",sample:true},
+ {file:"",src:IMG.hero,cat:"Hot Videos",title:"Trending Hot Video 2",type:"image",sample:true},
+ {file:"",src:IMG.fashion,cat:"Hot Videos",title:"Must Watch Video Edit 3",type:"image",sample:true}
 ];
 function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 /* Filenames may contain spaces, emoji or other special characters
@@ -1263,12 +1310,28 @@ var AUTO_TITLE_TEMPLATES={
  beauty:["Radiant Beauty Look {n}","Soft Glam Edit {n}","No. {n} — Glow Story","Elegant Makeup {n}","Golden Glow {n}","Natural Beauty {n}","Bridal Glow {n}","Signature Glam {n}","Luminous Look {n}","Beauty Muse {n}","Polished & Pretty {n}","Glow Edit No. {n}"],
  wedding:["Bridal Elegance {n}","Wedding Day Glow {n}","No. {n} — Mehndi Magic","Royal Bride Edit {n}","Golden Bridal Look {n}","Romantic Wedding Story {n}","Henna & Elegance {n}","Dream Bridal {n}","Celebration Edit {n}","Timeless Bride {n}","Festive Glamour {n}","Bridal Muse {n}"],
  wallpaper:["Aesthetic Wallpaper {n}","Dreamy Background {n}","No. {n} — Phone Glow","Soft Screen Edit {n}","Golden Wallpaper {n}","Romantic Lock Screen {n}","Elegant Background {n}","Mood Wallpaper {n}","Velvet Screen {n}","Beautiful Background {n}","Serene Wallpaper {n}","Glow Screen Edit {n}"],
+ bikini:["Bikini Beach Look {n}","Summer Bikini Style {n}","Poolside Bikini Edit {n}","Golden Bikini Glow {n}","Tropical Bikini Look {n}","Sunset Bikini Edit {n}","Hot Bikini Style {n}","Beach Bikini Muse {n}","Radiant Bikini Look {n}","Vacation Bikini Edit {n}","Stunning Bikini {n}","Signature Bikini Look {n}"],
+ lingerie:["Elegant Lingerie Look {n}","Silk Lingerie Edit {n}","Romantic Lingerie Style {n}","Velvet Lingerie {n}","Lace Lingerie Look {n}","Midnight Lingerie Edit {n}","Soft Lingerie Glow {n}","Glamour Lingerie {n}","Dreamy Lingerie Look {n}","Signature Lingerie {n}","Beautiful Lingerie Edit {n}","Alluring Lingerie {n}"],
+ swimsuit:["Swimsuit Summer Look {n}","Beach Swimsuit Edit {n}","Poolside Swimsuit Style {n}","Golden Swimsuit Glow {n}","Tropical Swimsuit {n}","Sunset Swimsuit Edit {n}","Chic Swimsuit Look {n}","Vacation Swimsuit {n}","Radiant Swimsuit {n}","Signature Swimsuit Edit {n}","Stunning Swimsuit {n}","Summer Swimsuit Muse {n}"],
+ party:["Party Dress Glam Look {n}","Evening Party Dress {n}","Cocktail Party Edit {n}","Red Carpet Party Look {n}","Sparkling Party Dress {n}","Night Party Glam {n}","Elegant Party Style {n}","Birthday Party Dress {n}","Golden Party Edit {n}","Stunning Party Look {n}","Signature Party Dress {n}","Celebration Party Edit {n}"],
+ gym:["Gym Look Fitness Style {n}","Workout Gym Edit {n}","Sporty Gym Look {n}","Strong Gym Girl {n}","Fitness Gym Style {n}","Active Gym Edit {n}","Power Gym Look {n}","Healthy Gym Glow {n}","Training Gym Style {n}","Signature Gym Look {n}","Athletic Gym Edit {n}","Confident Gym Look {n}"],
+ cosplay:["Cosplay Character Look {n}","Anime Cosplay Edit {n}","Fantasy Cosplay Style {n}","Cute Cosplay Look {n}","Game Cosplay Edit {n}","Magical Cosplay {n}","Stunning Cosplay {n}","Creative Cosplay Look {n}","Dream Cosplay Edit {n}","Signature Cosplay {n}","Beautiful Cosplay Style {n}","Trending Cosplay {n}"],
+ beach:["Beach Girl Summer Look {n}","Golden Beach Girl Edit {n}","Sunset Beach Style {n}","Tropical Beach Girl {n}","Ocean Beach Look {n}","Sunny Beach Edit {n}","Vacation Beach Girl {n}","Radiant Beach Style {n}","Dreamy Beach Look {n}","Signature Beach Girl {n}","Stunning Beach Edit {n}","Summer Beach Muse {n}"],
+ hotvideos:["Hot Video Look {n}","Trending Hot Video {n}","Must Watch Video Edit {n}","Viral Hot Clip {n}","Stunning Video Look {n}","Popular Hot Video {n}","Golden Video Edit {n}","Spotlight Hot Clip {n}","Beautiful Video Style {n}","Signature Hot Video {n}","Radiant Video Look {n}","Trending Video Edit {n}"],
  _default:["Beautiful Design {n}","Elegant Edit No. {n}","No. {n} — Signature Look","Golden Moment {n}","Stunning Creation {n}","Romantic Edit {n}","Timeless Beauty {n}","Dreamy Design {n}","Spotlight Edit {n}","Graceful Look {n}","Velvet Edit {n}","Must-See Design {n}"]
 };
 function autoTitle(cat,num,type){
  var clean=String(cat||"").toLowerCase().replace(/[^a-z ]+/g," ").replace(/\s+/g," ").trim();
  var key="_default";
- if(/hot|bold|sexy|glamour/.test(clean))key="hot";
+ if(/hot videos|hot video/.test(clean))key="hotvideos";
+ else if(/bikini/.test(clean))key="bikini";
+ else if(/lingerie/.test(clean))key="lingerie";
+ else if(/swimsuit|swim/.test(clean))key="swimsuit";
+ else if(/party|cocktail/.test(clean))key="party";
+ else if(/gym|fitness|workout|sport/.test(clean))key="gym";
+ else if(/cosplay|anime/.test(clean))key="cosplay";
+ else if(/beach/.test(clean))key="beach";
+ else if(/hot|bold|sexy|glamour/.test(clean))key="hot";
  else if(/fashion|outfit|dress|saree|style/.test(clean))key="fashion";
  else if(/aesthetic|mood|velour/.test(clean))key="aesthetic";
  else if(/cinematic|film|movie|portrait/.test(clean))key="cinematic";
@@ -1522,7 +1585,7 @@ function wireEngagement(){
  });
 }
 function designCats(){
- var seen=[];
+ var seen=DESIGN_CATEGORIES.slice();
  (designsData||[]).forEach(function(d){if(seen.indexOf(d.cat)===-1)seen.push(d.cat)});
  return seen;
 }
@@ -1531,14 +1594,30 @@ function renderDesignFilters(){
  $("#designFilters").innerHTML=cats.map(function(c){
   return '<button class="chip'+(activeDesignCat===c?" on":"")+'" data-dfilter="'+escHtml(c)+'">'+(c==="all"?"All Designs":escHtml(c))+'</button>';
  }).join("");
- $$("#designFilters .chip").forEach(function(b){b.onclick=function(){activeDesignCat=b.dataset.dfilter;renderDesignFilters();renderDesigns()}});
+ $$("#designFilters .chip").forEach(function(b){b.onclick=function(){activeDesignCat=b.dataset.dfilter;designVisibleCount=DESIGN_PAGE_SIZE;renderDesignFilters();renderDesigns()}});
 }
 function renderDesigns(){
- var q=($("#designSearch").value||"").toLowerCase().trim();
+ /* English search: every word typed must match the design's
+    English title or category, so "bikini", "party dress" and
+    "beach girl look" all find the right pictures/videos. */
+ var words=($("#designSearch").value||"").toLowerCase().replace(/[-_]+/g," ").split(/\s+/).filter(Boolean);
  var list=(designsData||[]).filter(function(d){
-  return (activeDesignCat==="all"||d.cat===activeDesignCat)&&(!q||(d.title+" "+d.cat).toLowerCase().indexOf(q)>-1);
+  if(activeDesignCat!=="all"&&d.cat!==activeDesignCat)return false;
+  var hay=(d.title+" "+d.cat+" "+(d.type==="video"?"video":"picture")).toLowerCase().replace(/[-_]+/g," ");
+  return words.every(function(w){return hay.indexOf(w)>-1});
  });
- $("#designGrid").innerHTML=list.map(function(d,idx){
+ /* A shared design link must land on its card even if it sits
+    beyond the first page: reveal pages up to it. */
+ if(pendingDesignKey){
+  for(var pi=0;pi<list.length;pi++){
+   if((list[pi].file||list[pi].title)===pendingDesignKey){
+    if(pi>=designVisibleCount)designVisibleCount=Math.ceil((pi+1)/DESIGN_PAGE_SIZE)*DESIGN_PAGE_SIZE;
+    break;
+   }
+  }
+ }
+ var visible=list.slice(0,designVisibleCount);
+ $("#designGrid").innerHTML=visible.map(function(d,idx){
   /* d.src is already URL-encoded by designSrc(), so it is safe for the
      image/video src, the open-full-size link and the download link.
      If the file still cannot load, onerror swaps the broken media
@@ -1561,7 +1640,7 @@ function renderDesigns(){
    +engagementHtml(key,d.title)+'</div></article>'
    /* In-feed 300x250 banner after every 12 cards (not after the last
       card): full-width row, loaded lazily when near the viewport. */
-   +((idx+1)%12===0&&idx+1<list.length?'<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div></div>':"");
+   +((idx+1)%12===0&&idx+1<visible.length?'<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div></div>':"");
  }).join("");
  observeInfeedAds();
  /* Catch failures that fired before handlers attached (e.g. cached 404s)
@@ -1574,6 +1653,11 @@ function renderDesigns(){
   if(v.error)v.closest(".media").classList.add("is-broken");
  });
  $("#designEmpty").style.display=list.length?"none":"block";
+ var moreWrap=$("#designLoadMoreWrap");
+ if(moreWrap){
+  moreWrap.hidden=visible.length>=list.length;
+  $("#designLoadMoreCount").textContent="Showing "+visible.length+" of "+list.length+" designs";
+ }
  $$("#designGrid [data-share-design]").forEach(function(b){
   b.onclick=function(){
    var key=b.getAttribute("data-share-design");
@@ -1585,7 +1669,7 @@ function renderDesigns(){
   };
  });
  wireEngagement();
- fetchEngagementForCards(list);
+ fetchEngagementForCards(visible);
  focusPendingDesign();
 }
 function focusPendingDesign(){
@@ -1625,7 +1709,11 @@ function loadDesigns(){
   renderDesignFilters();renderDesigns();
  }).catch(function(){useSampleDesigns()});
 }
-$("#designSearch").addEventListener("input",renderDesigns);
+$("#designSearch").addEventListener("input",function(){designVisibleCount=DESIGN_PAGE_SIZE;renderDesigns()});
+$("#designLoadMore").addEventListener("click",function(){
+ designVisibleCount+=DESIGN_PAGE_SIZE;
+ renderDesigns();
+});
 
 /* ---------- design viewer + in-viewer ads ----------
    Clicking any picture/video in the 18+ gallery opens it in the
