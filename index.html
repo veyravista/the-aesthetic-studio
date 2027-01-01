@@ -434,6 +434,39 @@ nav.main a.designs-link:hover{background:var(--wine2)}
   .design-card .share-btn{padding:6px 11px;font-size:.56rem;letter-spacing:.14em;min-height:32px}
   .hero-cta .share-btn{padding:13px 22px;font-size:.68rem}
 }
+
+/* like + comment on every design picture/video */
+.engage-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.engage-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--wine2-text);border-radius:999px;padding:7px 13px;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:.25s;min-height:36px}
+.engage-btn:hover{border-color:var(--gold);color:var(--wine-text)}
+.engage-btn svg{pointer-events:none;flex:none}
+.engage-btn .count{font-size:.82rem;letter-spacing:0;font-weight:600}
+.like-btn.on{background:var(--wine);border-color:var(--wine);color:#f7ead9}
+.like-btn.on svg{fill:currentColor}
+.comment-btn.on{background:var(--cream);border-color:var(--gold);color:var(--wine-text)}
+.comment-panel{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.comment-panel[hidden]{display:none}
+.comment-list{display:flex;flex-direction:column;gap:10px;max-height:240px;overflow-y:auto;margin-bottom:12px;min-width:0}
+.comment-empty{color:var(--muted);font-size:.86rem;font-style:italic;font-family:var(--serif)}
+.comment-item{background:var(--ivory);border:1px solid var(--line);padding:9px 12px;min-width:0}
+.comment-item b{font-size:.82rem;font-weight:600;color:var(--wine-text);display:block;line-height:1.3;overflow-wrap:anywhere}
+.design-card .comment-item p{display:block;font-size:.9rem;color:var(--prose);flex:none;overflow-wrap:anywhere;line-height:1.45}
+.comment-item time{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.comment-form{display:flex;flex-direction:column;gap:8px}
+.comment-form input,.comment-form textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;padding:10px 12px;outline:none;border-radius:0;resize:vertical}
+.comment-form input:focus,.comment-form textarea:focus{border-color:var(--gold)}
+.comment-form textarea{min-height:64px}
+.comment-post{align-self:flex-start;background:var(--wine);color:#f7ead9;border:1px solid var(--wine);border-radius:999px;padding:9px 20px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;min-height:38px;transition:.25s}
+.comment-post:hover{background:var(--wine2)}
+@media(max-width:680px){
+  .engage-row{gap:6px;margin-top:8px;padding-top:10px}
+  .engage-btn{padding:6px 10px;font-size:.56rem;letter-spacing:.1em;min-height:34px}
+  .engage-btn .count{font-size:.78rem}
+  .comment-list{max-height:200px}
+  .comment-item{padding:8px 10px}
+  .design-card .comment-item p{font-size:.86rem}
+  .comment-post{width:100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -651,7 +684,7 @@ nav.main a.designs-link:hover{background:var(--wine2)}
     <div class="no-results" id="designEmpty" style="max-width:1080px;margin:0 auto 26px"><b>No designs match that yet.</b>Try a different word, or browse the full gallery above.</div>
     <div class="designs-note" id="designNote" hidden>
       <b>Fresh designs are on their way</b>
-      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — name each file like <code>Fashion--Red-Saree-Look.jpg</code> or <code>Videos--Soft-Girl-Clip.mp4</code> (category, then <code>--</code>, then the title) and it will show here with its category and title set for you.</p>
+      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply name each file with a category and a number, like <code>Hot--1.jpg</code>, <code>Hot--2.mp4</code> or <code>Fashion--3.jpg</code>, and the website will set a beautiful title for it automatically. The same category can be reused every time — just change the number. (A file named <code>Fashion--Red-Saree-Look.jpg</code> still keeps that exact title.) Every picture and video also gets its own Like and Comment options automatically.</p>
     </div>
   </div>
 </div>
@@ -1040,26 +1073,19 @@ renderFilters();renderTools();
 
 /* ---------- routing ---------- */
 var currentTool=null,pendingTemplate=null;
-/* Monetag ads run ONLY on the More Free 18+ Designs view, and only
-   from the visitor's SECOND image/video click there. Nothing loads
-   on page entry, on the first image/video click (that picture opens
-   / that video plays with no ads), or on home, tools or any other
-   view. On the second such click — the same picture/video again or
-   a different/next one — both tags below are injected once, so ads
-   show from the second interaction onward. There is no In-Page Push
-   / Social Bar tag here: only OnClick (Popunder) and Vignette. */
-var designMediaClicks=0,designAdsLoaded=false;
-function loadDesignAds(){
- if(designAdsLoaded)return;
- designAdsLoaded=true;
- /* OnClick (Popunder) — zone 12614306 */
- (function(s){s.dataset.zone='12614306',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+/* Monetag Vignette runs ONLY on the More Free 18+ Designs view.
+   Nothing loads on page entry, or on home, tools or any other view.
+   On the visitor's FIRST picture/video click in that gallery the
+   Vignette tag below is injected once, so the picture/video opens
+   with the Vignette in front of it. How often it then shows is
+   governed by Monetag's own frequency settings for the zone.
+   This is the only Monetag tag on the site. */
+var designVignetteLoaded=false;
+function loadDesignVignette(){
+ if(designVignetteLoaded)return;
+ designVignetteLoaded=true;
  /* Vignette Banner — zone 12614333 */
  (function(s){s.dataset.zone='12614333',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
-}
-function countDesignMediaClick(){
- designMediaClicks++;
- if(designMediaClicks>=2)loadDesignAds();
 }
 function showView(id){
  $$(".view").forEach(function(v){v.classList.toggle("active",v.id===id)});
@@ -1115,6 +1141,44 @@ function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":
 function designSrc(name){
  return "designs/"+String(name).split("/").filter(function(seg){return seg&&seg!=="."}).map(function(seg){return encodeURIComponent(seg)}).join("/");
 }
+/* ---------- auto titles ----------
+   A file may now be named with ONLY a category and a number, e.g.
+   "Hot--1.jpg", "Hot--2.mp4", "Fashion--3.jpg" — the same category
+   can be reused for every upload, just change the number. When the
+   part after "--" is only a number (or empty), the website invents
+   a nice title from the category + number, rotating through the
+   templates below. The choice is deterministic (same number always
+   gives the same title, on every visit and device), and the number
+   is woven into the title so no two designs share a name.
+   Files named "Category--Real-Title.ext" keep their real title. */
+var AUTO_TITLE_TEMPLATES={
+ hot:["Bold & Beautiful Look {n}","Sizzling Style Edit {n}","No. {n} — After Dark Glam","Velvet Heat Look {n}","Stunning Spotlight {n}","Glamour Edit No. {n}","Irresistible Look {n}","Midnight Muse {n}","Radiant & Bold {n}","Signature Hot Look {n}","All Eyes On Her {n}","Golden Hour Glam {n}"],
+ fashion:["Editorial Fashion Look {n}","Runway Edit No. {n}","Chic Style Story {n}","No. {n} — Couture Moment","Timeless Elegance {n}","Street Style Edit {n}","Glamour Wardrobe {n}","Signature Silhouette {n}","Parisian Chic {n}","Bold Fashion Statement {n}","Soft Luxury Look {n}","Style Icon Edit {n}"],
+ aesthetic:["Dreamy Aesthetic {n}","Velour Evening Mood {n}","No. {n} — Soft Light Story","Blush & Burgundy {n}","Golden Aesthetic Edit {n}","Romantic Moodboard {n}","Quiet Luxury {n}","Ethereal Beauty {n}","Vintage Romance {n}","Serene Aesthetic {n}","Muse Moment {n}","Pastel Dream {n}"],
+ cinematic:["Cinematic Scene {n}","Silver Screen Moment {n}","No. {n} — Director's Cut","Moody Portrait Scene {n}","Golden Frame {n}","Film Still Edit {n}","Dramatic Light {n}","Story In A Frame {n}","Velvet Cinema {n}","Leading Lady {n}","Noir Elegance {n}","Scene Stealer {n}"],
+ interior:["Blush Interior Design {n}","Elegant Living Edit {n}","No. {n} — Cozy Corner","Luxury Room Story {n}","Soft Home Aesthetic {n}","Golden Details {n}","Dream Space {n}","Serene Sanctuary {n}","Chic Home Edit {n}","Warm Minimalism {n}","Velvet Living {n}","Beautiful Corners {n}"],
+ video:["Beautiful Clip {n}","Moving Moment {n}","No. {n} — Short Film Edit","Grace In Motion {n}","Spotlight Clip {n}","Dreamy Reel {n}","Golden Seconds {n}","Elegant Motion {n}","Story Clip {n}","Radiant Reel {n}","Velvet Motion {n}","Must-Watch Edit {n}"],
+ beauty:["Radiant Beauty Look {n}","Soft Glam Edit {n}","No. {n} — Glow Story","Elegant Makeup {n}","Golden Glow {n}","Natural Beauty {n}","Bridal Glow {n}","Signature Glam {n}","Luminous Look {n}","Beauty Muse {n}","Polished & Pretty {n}","Glow Edit No. {n}"],
+ wedding:["Bridal Elegance {n}","Wedding Day Glow {n}","No. {n} — Mehndi Magic","Royal Bride Edit {n}","Golden Bridal Look {n}","Romantic Wedding Story {n}","Henna & Elegance {n}","Dream Bridal {n}","Celebration Edit {n}","Timeless Bride {n}","Festive Glamour {n}","Bridal Muse {n}"],
+ wallpaper:["Aesthetic Wallpaper {n}","Dreamy Background {n}","No. {n} — Phone Glow","Soft Screen Edit {n}","Golden Wallpaper {n}","Romantic Lock Screen {n}","Elegant Background {n}","Mood Wallpaper {n}","Velvet Screen {n}","Beautiful Background {n}","Serene Wallpaper {n}","Glow Screen Edit {n}"],
+ _default:["Beautiful Design {n}","Elegant Edit No. {n}","No. {n} — Signature Look","Golden Moment {n}","Stunning Creation {n}","Romantic Edit {n}","Timeless Beauty {n}","Dreamy Design {n}","Spotlight Edit {n}","Graceful Look {n}","Velvet Edit {n}","Must-See Design {n}"]
+};
+function autoTitle(cat,num,type){
+ var clean=String(cat||"").toLowerCase().replace(/[^a-z ]+/g," ").replace(/\s+/g," ").trim();
+ var key="_default";
+ if(/hot|bold|sexy|glamour/.test(clean))key="hot";
+ else if(/fashion|outfit|dress|saree|style/.test(clean))key="fashion";
+ else if(/aesthetic|mood|velour/.test(clean))key="aesthetic";
+ else if(/cinematic|film|movie|portrait/.test(clean))key="cinematic";
+ else if(/interior|home|room|decor/.test(clean))key="interior";
+ else if(/beauty|makeup|nail|hair/.test(clean))key="beauty";
+ else if(/wedding|bridal|mehndi|henna/.test(clean))key="wedding";
+ else if(/wallpaper|background/.test(clean))key="wallpaper";
+ else if(/video|clip|reel/.test(clean)||type==="video")key="video";
+ var list=AUTO_TITLE_TEMPLATES[key]||AUTO_TITLE_TEMPLATES._default;
+ var n=Math.max(1,parseInt(num,10)||1);
+ return list[(n-1)%list.length].replace("{n}",n);
+}
 function parseDesignFile(name){
  var base=String(name).split("/").pop();
  var dot=base.lastIndexOf(".");
@@ -1122,11 +1186,121 @@ function parseDesignFile(name){
  var stem=dot>-1?base.slice(0,dot):base;
  var parts=stem.split("--");
  var cat,title;
- if(parts.length>1){cat=parts[0].replace(/[-_]+/g," ").trim();title=parts.slice(1).join("--").replace(/[-_]+/g," ").trim()}
- else{cat="Designs";title=stem.replace(/[-_]+/g," ").trim()}
- if(!cat)cat="Designs"; if(!title)title="Untitled Design";
  var type=(ext==="mp4"||ext==="webm")?"video":"image";
+ if(parts.length>1){
+  cat=parts[0].replace(/[-_]+/g," ").trim();
+  var rawTitle=parts.slice(1).join("--").trim();
+  if(!rawTitle||/^\d+$/.test(rawTitle)){
+   /* "Category--Number.ext" (or "Category--.ext"): auto title. */
+   title=autoTitle(cat,rawTitle||1,type);
+  }else{
+   title=rawTitle.replace(/[-_]+/g," ").trim();
+  }
+ }
+ else{
+  cat="Designs";
+  var rawStem=stem.trim();
+  title=(!rawStem||/^\d+$/.test(rawStem))?autoTitle(cat,rawStem||1,type):rawStem.replace(/[-_]+/g," ").trim();
+ }
+ if(!cat)cat="Designs"; if(!title)title=autoTitle(cat,1,type);
  return {file:name,src:designSrc(name),cat:cat,title:title,type:type,sample:false};
+}
+
+/* ---------- like + comment (every picture/video) ----------
+   Each design card gets a Like button (with count) and a Comment
+   button opening a small per-item comment area. State is kept in
+   localStorage, keyed by filename, so it survives reloads and
+   applies automatically to current and future uploads alike.
+
+   FUTURE BACKEND HOOK: to make likes/comments shared across all
+   visitors (instead of per-device), set ENGAGEMENT_API_URL to the
+   backend endpoint, e.g. "https://your-worker.example/api/engage".
+   The intended contract: GET  {API}?file=<filename>
+     -> {likes:number, comments:[{name,text,ts}]}
+     POST {API} {file, action:"like"|"unlike"} or
+          {file, action:"comment", name, text}
+   While it is "" (default), everything stays local as above. */
+var ENGAGEMENT_API_URL="";
+var HEART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
+var COMMENT_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+function engagementKey(key){return "as-engage:"+key}
+function loadEngagement(key){
+ var v=storeGet(engagementKey(key),null);
+ if(!v||typeof v!=="object")v={};
+ return {
+  liked:!!v.liked,
+  likes:Math.max(0,parseInt(v.likes,10)||0),
+  comments:Array.isArray(v.comments)?v.comments.filter(function(c){return c&&c.text}):[]
+ };
+}
+function saveEngagement(key,state){storeSet(engagementKey(key),state)}
+function commentListHtml(comments){
+ if(!comments.length)return '<p class="comment-empty">No comments yet — be the first to share your love.</p>';
+ return comments.map(function(c){
+  var when="";
+  try{when=new Date(c.ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){}
+  return '<div class="comment-item"><b>'+escHtml(c.name||"Guest")+'</b><p>'+escHtml(c.text)+'</p>'+(when?'<time>'+escHtml(when)+'</time>':"")+'</div>';
+ }).join("");
+}
+function engagementHtml(key,title){
+ var s=loadEngagement(key);
+ return '<div class="engage-row">'
+  +'<button type="button" class="engage-btn like-btn'+(s.liked?" on":"")+'" data-like-design="'+escHtml(key)+'" aria-pressed="'+(s.liked?"true":"false")+'" aria-label="Like '+escHtml(title)+'">'+HEART_SVG+' Like <span class="count" data-like-count>'+s.likes+'</span></button>'
+  +'<button type="button" class="engage-btn comment-btn" data-comment-toggle="'+escHtml(key)+'" aria-expanded="false" aria-label="Comments on '+escHtml(title)+'">'+COMMENT_SVG+' Comment <span class="count" data-comment-count>'+s.comments.length+'</span></button>'
+  +'</div>'
+  +'<div class="comment-panel" data-comment-panel hidden>'
+  +'<div class="comment-list" data-comment-list>'+commentListHtml(s.comments)+'</div>'
+  +'<form class="comment-form" data-comment-form="'+escHtml(key)+'">'
+  +'<input type="text" name="cname" maxlength="40" placeholder="Your name (optional)" aria-label="Your name" autocomplete="name">'
+  +'<textarea name="ctext" maxlength="500" placeholder="Write a comment…" aria-label="Write a comment" required></textarea>'
+  +'<button type="submit" class="comment-post">Post Comment</button>'
+  +'</form></div>';
+}
+function wireEngagement(){
+ $$("#designGrid [data-like-design]").forEach(function(b){
+  b.onclick=function(){
+   var key=b.getAttribute("data-like-design");
+   var s=loadEngagement(key);
+   s.liked=!s.liked;
+   s.likes=Math.max(0,s.likes+(s.liked?1:-1));
+   saveEngagement(key,s);
+   b.classList.toggle("on",s.liked);
+   b.setAttribute("aria-pressed",s.liked?"true":"false");
+   var c=b.querySelector("[data-like-count]");if(c)c.textContent=s.likes;
+   if(s.liked)toast("Liked — thank you for the love ♥");
+  };
+ });
+ $$("#designGrid [data-comment-toggle]").forEach(function(b){
+  b.onclick=function(){
+   var card=b.closest(".design-card");if(!card)return;
+   var panel=card.querySelector("[data-comment-panel]");if(!panel)return;
+   var open=panel.hidden;
+   panel.hidden=!open;
+   b.classList.toggle("on",open);
+   b.setAttribute("aria-expanded",open?"true":"false");
+   if(open){var ta=panel.querySelector("textarea");if(ta)ta.focus()}
+  };
+ });
+ $$("#designGrid [data-comment-form]").forEach(function(f){
+  f.addEventListener("submit",function(e){
+   e.preventDefault();
+   var key=f.getAttribute("data-comment-form");
+   var name=(f.elements.cname.value||"").trim().slice(0,40)||"Guest";
+   var text=(f.elements.ctext.value||"").trim().slice(0,500);
+   if(!text)return;
+   var s=loadEngagement(key);
+   s.comments.push({name:name,text:text,ts:Date.now()});
+   saveEngagement(key,s);
+   var card=f.closest(".design-card");
+   if(card){
+    var list=card.querySelector("[data-comment-list]");
+    if(list){list.innerHTML=commentListHtml(s.comments);list.scrollTop=list.scrollHeight}
+    var cc=card.querySelector("[data-comment-count]");if(cc)cc.textContent=s.comments.length;
+   }
+   f.elements.ctext.value="";
+   toast("Comment posted — thank you ♥");
+  });
+ });
 }
 function designCats(){
  var seen=[];
@@ -1159,7 +1333,8 @@ function renderDesigns(){
   return '<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
    +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · '+(d.type==="video"?"Video":"Picture")+' · Free design</p>'
    +'<div class="card-actions"><a class="dl" href="'+escHtml(d.src)+'" download>Download free ↓</a>'
-   +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div></div></article>';
+   +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div>'
+   +engagementHtml(key,d.title)+'</div></article>';
  }).join("");
  /* Catch failures that fired before handlers attached (e.g. cached 404s)
     and video source errors, which do not always bubble to <video>. */
@@ -1181,6 +1356,7 @@ function renderDesigns(){
     "#more-free-18-plus-designs/"+encodeURIComponent(d.file||d.title));
   };
  });
+ wireEngagement();
  focusPendingDesign();
 }
 function focusPendingDesign(){
@@ -1221,14 +1397,15 @@ function loadDesigns(){
  }).catch(function(){useSampleDesigns()});
 }
 $("#designSearch").addEventListener("input",renderDesigns);
-/* Count only picture/video clicks inside the 18+ gallery (the media
-   area of a design card — opening a picture or playing a video).
-   Search, category filters, Share and Download clicks do not count,
-   and clicks anywhere outside this view never count. Delegated on
-   the grid so it keeps working as cards are re-rendered. */
+/* The Vignette loads on the FIRST picture/video click inside the
+   18+ gallery (the media area of a design card — opening a picture
+   or playing a video), and is injected only once. Search, category
+   filters, Like, Comment, Share and Download clicks do not trigger
+   it, and clicks anywhere outside this view never trigger it.
+   Delegated on the grid so it keeps working as cards re-render. */
 $("#designGrid").addEventListener("click",function(e){
  if(!$("#view-designs").classList.contains("active"))return;
- if(e.target&&e.target.closest&&e.target.closest("#designGrid .media"))countDesignMediaClick();
+ if(e.target&&e.target.closest&&e.target.closest("#designGrid .media"))loadDesignVignette();
 });
 
 function openArticle(id){
