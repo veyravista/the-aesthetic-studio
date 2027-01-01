@@ -533,12 +533,26 @@ nav.main a.designs-link:hover{background:var(--wine2)}
 body.has-sticky-ad{padding-bottom:calc(336px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.has-sticky-ad #toTop{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-/* In-feed 300x250 banner inside the gallery grid: a full-width row
-   after every 12 cards, natural size, loaded only when it nears the
-   viewport so the impression counts when it is actually seen. */
-.infeed-ad{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0}
-.infeed-ad-slot{width:300px;height:250px;flex:none;overflow:hidden;background:var(--sand)}
-.infeed-ad-slot iframe{width:300px;height:250px;border:0;display:block}
+/* In-feed 728x90 banner inside the gallery grid: a full-width row
+   after every 12 pictures, loaded only when it nears the viewport
+   so the impression counts when it is actually seen. On desktop it
+   shows at natural 728x90 size, centred. On narrower screens the
+   slot shrinks to the screen width (keeping the 728/90 ratio) and
+   fitInfeed728() scales the banner down to fit inside it, so the
+   banner is always fully visible and never pushes the page wider
+   than the screen. */
+.infeed-ad{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0;min-width:0}
+.infeed-ad-slot{width:min(728px,100%);aspect-ratio:728/90;flex:none;position:relative;overflow:hidden;background:var(--sand)}
+.infeed-ad-slot iframe{position:absolute;top:0;left:0;width:728px;height:90px;border:0;display:block;transform-origin:top left}
+/* Native banner card: sits in the centre slot of every third
+   picture row, sized and styled exactly like a picture card (same
+   3/4 media box, same body) so it blends into the gallery. The
+   native ad fills the media box; anything taller is clipped to
+   the picture shape. */
+.native-ad-card .native-ad-media{cursor:default}
+.native-ad-slot{position:absolute;inset:0;overflow:hidden}
+.native-ad-slot>div,.native-ad-slot iframe{max-width:100%}
+.native-ad-slot img{max-width:100%}
 @media(prefers-reduced-motion:reduce){.design-card{transition:none}.design-card:hover{transform:none}}
 </style>
 </head>
@@ -742,8 +756,8 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
       </div>
       <span class="age-badge">18+ · Adults only</span>
       <h1>More Free <em>18+ Designs</em></h1>
-      <p class="lead">A growing gallery of free designs, pictures and videos — browse by category, search by title, and download the ones you love. New designs are added regularly, so visit often.</p>
-      <div><button class="share-btn designs-share" data-share-title="More Free 18+ Designs — The Aesthetic Studio" data-share-text="Free designs, pictures and videos to browse and download." data-share-hash="#more-free-18-plus-designs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Share Gallery</button></div>
+      <p class="lead">A growing gallery of free designs and pictures — browse by category, search by title, and download the ones you love. New designs are added regularly, so visit often.</p>
+      <div><button class="share-btn designs-share" data-share-title="More Free 18+ Designs — The Aesthetic Studio" data-share-text="Free designs and pictures to browse and download." data-share-hash="#more-free-18-plus-designs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Share Gallery</button></div>
     </div>
     <div class="designs-tools">
       <div class="tool-bar">
@@ -762,7 +776,7 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
     <div class="no-results" id="designEmpty" style="max-width:1080px;margin:0 auto 26px"><b>No designs match that yet.</b>Try a different word, or browse the full gallery above.</div>
     <div class="designs-note" id="designNote" hidden>
       <b>Fresh designs are on their way</b>
-      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply drop each file into its English category folder — <code>designs/Bikini/</code>, <code>designs/Lingerie/</code>, <code>designs/Swimsuit/</code>, <code>designs/Party Dress/</code>, <code>designs/Gym Look/</code>, <code>designs/Cosplay/</code>, <code>designs/Beach Girl/</code> or <code>designs/Hot Videos/</code> — like <code>designs/Bikini/any-name.jpg</code> or <code>designs/Hot Videos/clip.mp4</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture and video also gets its own Like and Comment options automatically.</p>
+      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures will appear here automatically as they are added to the <code>designs</code> folder — simply drop each picture into its English category folder — <code>designs/Bikini/</code>, <code>designs/Lingerie/</code>, <code>designs/Swimsuit/</code>, <code>designs/Party Dress/</code>, <code>designs/Gym Look/</code>, <code>designs/Cosplay/</code> or <code>designs/Beach Girl/</code> — like <code>designs/Bikini/any-name.jpg</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture also gets its own Like and Comment options automatically.</p>
     </div>
   </div>
   <!-- Sticky bottom 160x300 banner: gallery page only (it lives inside
@@ -1232,12 +1246,14 @@ var designsData=null,designsLoaded=false,activeDesignCat="all",pendingDesignKey=
 /* Worldwide English categories: these chips always show (in this
    order) so visitors from the USA, UK, Canada, Europe, Pakistan,
    India and everywhere else can pick a category in English.
-   Pictures/videos dropped into the matching designs/ folder
-   (e.g. designs/Bikini/, designs/Party Dress/, designs/Hot Videos/)
+   Pictures dropped into the matching designs/ folder
+   (e.g. designs/Bikini/, designs/Party Dress/)
    appear under that category automatically with an English title.
+   This page is pictures only: there is no Videos category here,
+   and video files are never shown in this gallery.
    Any other category found in the designs list (Hot, Sexy, ...)
    is added after these, exactly as before. */
-var DESIGN_CATEGORIES=["Bikini","Lingerie","Swimsuit","Party Dress","Gym Look","Cosplay","Beach Girl","Hot Videos"];
+var DESIGN_CATEGORIES=["Bikini","Lingerie","Swimsuit","Party Dress","Gym Look","Cosplay","Beach Girl"];
 /* Gallery pagination: only the first 24 designs show at first
    (All Designs and every category alike); the Load More button
    below the grid reveals the next 24 each click. Changing the
@@ -1270,10 +1286,7 @@ var SAMPLE_DESIGNS=[
  {file:"",src:IMG.hero,cat:"Cosplay",title:"Fantasy Cosplay Style 3",type:"image",sample:true},
  {file:"",src:IMG.hero,cat:"Beach Girl",title:"Beach Girl Summer Look 1",type:"image",sample:true},
  {file:"",src:IMG.fashion,cat:"Beach Girl",title:"Golden Beach Girl Edit 2",type:"image",sample:true},
- {file:"",src:IMG.cinematic,cat:"Beach Girl",title:"Sunset Beach Style 3",type:"image",sample:true},
- {file:"",src:IMG.cinematic,cat:"Hot Videos",title:"Hot Video Look 1",type:"image",sample:true},
- {file:"",src:IMG.hero,cat:"Hot Videos",title:"Trending Hot Video 2",type:"image",sample:true},
- {file:"",src:IMG.fashion,cat:"Hot Videos",title:"Must Watch Video Edit 3",type:"image",sample:true}
+ {file:"",src:IMG.cinematic,cat:"Beach Girl",title:"Sunset Beach Style 3",type:"image",sample:true}
 ];
 function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 /* Filenames may contain spaces, emoji or other special characters
@@ -1586,11 +1599,17 @@ function wireEngagement(){
 }
 function designCats(){
  var seen=DESIGN_CATEGORIES.slice();
- (designsData||[]).forEach(function(d){if(seen.indexOf(d.cat)===-1)seen.push(d.cat)});
+ (designsData||[]).forEach(function(d){
+  /* Pictures only on this page: no Videos/Hot Videos chip, even
+     if video files or a Videos folder exist in the designs list. */
+  if(/video/i.test(d.cat))return;
+  if(seen.indexOf(d.cat)===-1)seen.push(d.cat);
+ });
  return seen;
 }
 function renderDesignFilters(){
  var cats=["all"].concat(designCats());
+ if(cats.indexOf(activeDesignCat)===-1)activeDesignCat="all";
  $("#designFilters").innerHTML=cats.map(function(c){
   return '<button class="chip'+(activeDesignCat===c?" on":"")+'" data-dfilter="'+escHtml(c)+'">'+(c==="all"?"All Designs":escHtml(c))+'</button>';
  }).join("");
@@ -1602,8 +1621,11 @@ function renderDesigns(){
     "beach girl look" all find the right pictures/videos. */
  var words=($("#designSearch").value||"").toLowerCase().replace(/[-_]+/g," ").split(/\s+/).filter(Boolean);
  var list=(designsData||[]).filter(function(d){
+  /* Pictures only: video files and any Videos category are
+     never shown on this page. */
+  if(d.type==="video"||/video/i.test(d.cat))return false;
   if(activeDesignCat!=="all"&&d.cat!==activeDesignCat)return false;
-  var hay=(d.title+" "+d.cat+" "+(d.type==="video"?"video":"picture")).toLowerCase().replace(/[-_]+/g," ");
+  var hay=(d.title+" "+d.cat+" picture").toLowerCase().replace(/[-_]+/g," ");
   return words.every(function(w){return hay.indexOf(w)>-1});
  });
  /* A shared design link must land on its card even if it sits
@@ -1617,31 +1639,56 @@ function renderDesigns(){
   }
  }
  var visible=list.slice(0,designVisibleCount);
- $("#designGrid").innerHTML=visible.map(function(d,idx){
+ /* Build the grid with its two in-feed ads woven in:
+    - Native banner card in the CENTRE slot of every third picture
+      row (rows 3, 6, 9, ... of the 3-per-row layout), styled
+      exactly like a picture card.
+    - 728x90 banner as a full-width row after every 12 pictures.
+    Row/column are tracked across both insertions, so the native
+    card stays in the centre even after a 728 row breaks the grid.
+    Both ads load lazily when they near the viewport
+    (observeInfeedAds), so their impressions are real views. */
+ var gridHtml="",picRow=1,picCol=1;
+ function nativeAdCard(){
+  return '<article class="design-card native-ad-card" aria-label="Advertisement">'
+   +'<div class="media native-ad-media"><div class="native-ad-slot" data-native-ad="1"></div>'
+   +'<span class="cat-tag">Sponsored</span></div>'
+   +'<div class="body"><h3>You May Also Like</h3>'
+   +'<div class="card-actions"><span class="dl">Sponsored</span></div></div></article>';
+ }
+ visible.forEach(function(d,idx){
+  if(picCol===2&&picRow%3===0){
+   gridHtml+=nativeAdCard();
+   picCol=3;
+  }
   /* d.src is already URL-encoded by designSrc(), so it is safe for the
-     image/video src, the open-full-size link and the download link.
+     image src, the open-full-size link and the download link.
      If the file still cannot load, onerror swaps the broken media
      (and its alt text) for a clean placeholder showing the title. */
   var onErr=' onerror="this.closest(\'.media\').classList.add(\'is-broken\')"';
-  /* Clicking the picture/video opens it in the design viewer (see
+  /* Clicking the picture opens it in the design viewer (see
      openDesignViewer below) — for every current and future upload,
      since cards are rendered from the designs folder list. */
-  var media=d.type==="video"
-   ? '<video src="'+escHtml(d.src)+'" preload="metadata" playsinline muted aria-label="'+escHtml(d.title)+'"'+onErr+'></video><span class="play-badge" aria-hidden="true">&#9654;</span>'
-   : '<img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"'+onErr+'>';
+  var media='<img src="'+escHtml(d.src)+'" alt="'+escHtml(d.title)+'" loading="lazy"'+onErr+'>';
   var fallback='<div class="media-fallback" role="img" aria-label="'+escHtml(d.title)+'"><span class="mf-mark">AS</span><span class="mf-title">'+escHtml(d.title)+'</span><span class="mf-note">Preview unavailable</span></div>';
   var key=d.file||d.title;
-  return '<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media" data-open-design="'+escHtml(key)+'" role="button" tabindex="0" aria-label="Open '+escHtml(d.title)+'">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
-   +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · '+(d.type==="video"?"Video":"Picture")+' · Free design</p>'
+  gridHtml+='<article class="design-card" data-design-key="'+escHtml(key)+'"><div class="media" data-open-design="'+escHtml(key)+'" role="button" tabindex="0" aria-label="Open '+escHtml(d.title)+'">'+media+fallback+'<span class="cat-tag">'+escHtml(d.cat)+'</span></div>'
+   +'<div class="body"><h3>'+escHtml(d.title)+'</h3><p>'+escHtml(d.cat)+' · Picture · Free design</p>'
    /* Download Free opens the Adsterra Smartlink (new tab) on every
-      picture/video card; the label stays "Download Free". */
-   +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free ↓</a>'
+      picture card; the label stays "Download Free". */
+   +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free \u2193</a>'
    +'<button class="share-btn" data-share-design="'+escHtml(key)+'" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+' Share</button></div>'
-   +engagementHtml(key,d.title)+'</div></article>'
-   /* In-feed 300x250 banner after every 12 cards (not after the last
-      card): full-width row, loaded lazily when near the viewport. */
-   +((idx+1)%12===0&&idx+1<visible.length?'<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div></div>':"");
- }).join("");
+   +engagementHtml(key,d.title)+'</div></article>';
+  picCol++;
+  if(picCol>3){picCol=1;picRow++}
+  /* 728x90 banner after every 12 pictures (not after the last
+     picture): full-width row, loaded lazily near the viewport. */
+  if((idx+1)%12===0&&idx+1<visible.length){
+   gridHtml+='<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="4ec050740028bf24d2bd7360a50dbe06" data-ad-w="728" data-ad-h="90"></div></div>';
+   if(picCol!==1){picRow++;picCol=1}
+  }
+ });
+ $("#designGrid").innerHTML=gridHtml;
  observeInfeedAds();
  /* Catch failures that fired before handlers attached (e.g. cached 404s)
     and video source errors, which do not always bubble to <video>. */
@@ -1702,7 +1749,7 @@ function loadDesigns(){
   var parsed=list.map(function(item){
    var name=typeof item==="string"?item:(item&&(item.file||item.name||item.src));
    return name?parseDesignFile(name):null;
-  }).filter(function(d){return d&&/\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(d.file)});
+  }).filter(function(d){return d&&d.type!=="video"&&!/video/i.test(d.cat)&&/\.(jpe?g|png|webp|gif)$/i.test(d.file)});
   if(!parsed.length)throw new Error("none usable");
   designsData=parsed;
   $("#designNote").hidden=true;
@@ -2308,16 +2355,87 @@ function initDesignAds(){
  designAdsStarted=true;
  $$("#adsterraRow .adsterra-slot").forEach(function(slot){loadSlotAd(slot)});
 }
-/* In-feed banners: load each one only when it nears the viewport. */
+/* In-feed ads (728x90 rows + native cards): load each one only
+   when it nears the viewport, so the impression counts when the
+   banner is actually seen while scrolling the gallery. */
 var infeedObserver=null;
+function loadInfeedAd(slot){
+ if(slot.classList.contains("native-ad-slot")){queueNativeAd(slot);return}
+ loadSlotAd(slot);
+ /* The 728 iframe appears a moment after its script runs; fit it
+    to the slot width as soon as it lands (and on resize below). */
+ [300,900,2000,4000].forEach(function(ms){setTimeout(function(){fitInfeed728(slot)},ms)});
+}
+/* Scale a 728x90 banner to its slot: natural size on desktop,
+   shrunk proportionally on mobile so the whole banner stays
+   inside the screen width, centred, with no page overflow. */
+function fitInfeed728(slot){
+ if(!slot)return;
+ var f=slot.querySelector("iframe");
+ if(!f)return;
+ var scale=Math.min(1,slot.clientWidth/728);
+ f.style.transform="scale("+scale+")";
+}
+var fitResizeTimer=null;
+window.addEventListener("resize",function(){
+ clearTimeout(fitResizeTimer);
+ fitResizeTimer=setTimeout(function(){
+  $$("#designGrid .infeed-ad-slot").forEach(fitInfeed728);
+ },150);
+});
+/* Native banner: Adsterra's code is their script plus a container
+   div whose id is "container-<key>", and the script fills the
+   container it finds by that exact id. The gallery has several
+   native cards, so they are filled one at a time through this
+   queue: a card gets the exact container id, the script is
+   injected into that card, and once the ad has landed the
+   container is renamed to a unique id so the next card can use
+   the exact id in its turn. Every native card therefore fills,
+   each with its own impression, exactly like a picture card. */
+var NATIVE_AD_KEY="f55961d9c67f8a14101b95075b4c947e";
+var nativeQueue=[],nativeLoading=false,nativeSeq=0;
+function queueNativeAd(slot){
+ if(!slot||slot.dataset.adLoaded)return;
+ slot.dataset.adLoaded="1";
+ nativeQueue.push(slot);
+ pumpNativeQueue();
+}
+function pumpNativeQueue(){
+ if(nativeLoading||!nativeQueue.length)return;
+ var slot=nativeQueue.shift();
+ if(!document.contains(slot)){pumpNativeQueue();return}
+ nativeLoading=true;
+ var box=document.createElement("div");
+ box.id="container-"+NATIVE_AD_KEY;
+ slot.appendChild(box);
+ var sc=document.createElement("script");
+ sc.async=true;
+ sc.setAttribute("fetchpriority","high");
+ sc.setAttribute("data-cfasync","false");
+ sc.src="https://carwheelcn.com/21/"+NATIVE_AD_KEY;
+ slot.appendChild(sc);
+ var started=Date.now();
+ (function waitFill(){
+  var filled=box.childElementCount>0||slot.querySelector("iframe");
+  if(filled||!document.contains(slot)||Date.now()-started>8000){
+   /* Free the exact id for the next native card; the ad that
+      already landed in this card stays exactly as it is. */
+   box.id="container-"+NATIVE_AD_KEY+"-"+(++nativeSeq);
+   nativeLoading=false;
+   pumpNativeQueue();
+   return;
+  }
+  setTimeout(waitFill,300);
+ })();
+}
 function observeInfeedAds(){
- var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded])");
+ var slots=$$("#designGrid .infeed-ad-slot:not([data-ad-loaded]),#designGrid .native-ad-slot:not([data-ad-loaded])");
  if(!slots.length)return;
- if(!("IntersectionObserver" in window)){slots.forEach(function(s){loadSlotAd(s)});return}
+ if(!("IntersectionObserver" in window)){slots.forEach(loadInfeedAd);return}
  if(!infeedObserver){
   infeedObserver=new IntersectionObserver(function(es){
    es.forEach(function(e){
-    if(e.isIntersecting){loadSlotAd(e.target);infeedObserver.unobserve(e.target)}
+    if(e.isIntersecting){loadInfeedAd(e.target);infeedObserver.unobserve(e.target)}
    });
   },{rootMargin:"400px 0px"});
  }
