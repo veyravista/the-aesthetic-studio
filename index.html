@@ -1264,45 +1264,57 @@ function parseDesignFile(name){
 }
 
 /* ---------- like + comment (every picture/video) ----------
-   Each design card gets a Like button (with count) and a Comment
-   button opening a small per-item comment area. State is kept in
-   localStorage, keyed by filename, so it survives reloads and
-   applies automatically to current and future uploads alike.
-
-   FUTURE BACKEND HOOK: to make likes/comments shared across all
-   visitors (instead of per-device), set ENGAGEMENT_API_URL to the
-   backend endpoint, e.g. "https://your-worker.example/api/engage".
-   The intended contract: GET  {API}?file=<filename>
-     -> {likes:number, comments:[{name,text,ts}]}
-     POST {API} {file, action:"like"|"unlike"} or
-          {file, action:"comment", name, text}
-   While it is "" (default), everything stays local as above. */
-var ENGAGEMENT_API_URL="";
+   Shared backend: likes/comments live in the user's Cloudflare
+   Worker + KV, so every visitor (and the owner) sees the same
+   counts and comments on every current and future upload.
+     GET  {ENGAGEMENT_API_URL}/api/engage?file=<filename>
+       -> {likes:number, comments:[{name,text,at}]}
+     POST {ENGAGEMENT_API_URL}/api/engage
+       {file, action:"like", delta:1|-1} or
+       {file, action:"comment", name, text}
+       -> updated {likes, comments}
+   Only this device's liked/not-liked toggle is kept in
+   localStorage (keyed by filename). If the API is unreachable,
+   the last known / local values are shown and actions still
+   work locally, so the gallery never breaks. */
+var ENGAGEMENT_API_URL="https://like-comment.websitese.workers.dev";
 var HEART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
 var COMMENT_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 function engagementKey(key){return "as-engage:"+key}
+function normalizeComments(list){
+ if(!Array.isArray(list))return [];
+ return list.filter(function(c){return c&&c.text}).map(function(c){
+  return {name:String(c.name||"Guest"),text:String(c.text),at:c.at||c.ts||null};
+ });
+}
 function loadEngagement(key){
  var v=storeGet(engagementKey(key),null);
  if(!v||typeof v!=="object")v={};
  return {
   liked:!!v.liked,
   likes:Math.max(0,parseInt(v.likes,10)||0),
-  comments:Array.isArray(v.comments)?v.comments.filter(function(c){return c&&c.text}):[]
+  comments:normalizeComments(v.comments)
  };
 }
 function saveEngagement(key,state){storeSet(engagementKey(key),state)}
+/* In-memory copy of the shared values fetched this visit, so
+   re-rendering (search/filter) shows them instantly without
+   refetching every card. */
+var engagementCache={};
+var engagementFetching={};
 function commentListHtml(comments){
  if(!comments.length)return '<p class="comment-empty">No comments yet — be the first to share your love.</p>';
  return comments.map(function(c){
   var when="";
-  try{when=new Date(c.ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){}
+  if(c.at){try{var d=new Date(c.at);if(!isNaN(d))when=d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){}}
   return '<div class="comment-item"><b>'+escHtml(c.name||"Guest")+'</b><p>'+escHtml(c.text)+'</p>'+(when?'<time>'+escHtml(when)+'</time>':"")+'</div>';
  }).join("");
 }
 function engagementHtml(key,title){
- var s=loadEngagement(key);
+ var s=engagementCache[key]||loadEngagement(key);
+ var liked=loadEngagement(key).liked;
  return '<div class="engage-row">'
-  +'<button type="button" class="engage-btn like-btn'+(s.liked?" on":"")+'" data-like-design="'+escHtml(key)+'" aria-pressed="'+(s.liked?"true":"false")+'" aria-label="Like '+escHtml(title)+'">'+HEART_SVG+' Like <span class="count" data-like-count>'+s.likes+'</span></button>'
+  +'<button type="button" class="engage-btn like-btn'+(liked?" on":"")+'" data-like-design="'+escHtml(key)+'" aria-pressed="'+(liked?"true":"false")+'" aria-label="Like '+escHtml(title)+'">'+HEART_SVG+' Like <span class="count" data-like-count>'+s.likes+'</span></button>'
   +'<button type="button" class="engage-btn comment-btn" data-comment-toggle="'+escHtml(key)+'" aria-expanded="false" aria-label="Comments on '+escHtml(title)+'">'+COMMENT_SVG+' Comment <span class="count" data-comment-count>'+s.comments.length+'</span></button>'
   +'</div>'
   +'<div class="comment-panel" data-comment-panel hidden>'
@@ -1313,18 +1325,85 @@ function engagementHtml(key,title){
   +'<button type="submit" class="comment-post">Post Comment</button>'
   +'</form></div>';
 }
+/* Store shared values (keeping this device's liked toggle) and
+   repaint any card for this file currently on screen. */
+function applyEngagement(key,data){
+ if(!data||typeof data!=="object")return null;
+ var state={
+  liked:loadEngagement(key).liked,
+  likes:Math.max(0,parseInt(data.likes,10)||0),
+  comments:normalizeComments(data.comments)
+ };
+ engagementCache[key]=state;
+ saveEngagement(key,state);
+ $$("#designGrid .design-card").forEach(function(card){
+  if(card.getAttribute("data-design-key")!==key)return;
+  var lc=card.querySelector("[data-like-count]");if(lc)lc.textContent=state.likes;
+  var cc=card.querySelector("[data-comment-count]");if(cc)cc.textContent=state.comments.length;
+  var list=card.querySelector("[data-comment-list]");
+  if(list){
+   var nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<60;
+   list.innerHTML=commentListHtml(state.comments);
+   if(nearBottom)list.scrollTop=list.scrollHeight;
+  }
+ });
+ return state;
+}
+function engageFetch(key){
+ if(!window.fetch||!ENGAGEMENT_API_URL)return Promise.reject(new Error("no api"));
+ return fetch(ENGAGEMENT_API_URL+"/api/engage?file="+encodeURIComponent(key),{headers:{"Accept":"application/json"}})
+  .then(function(r){if(!r.ok)throw new Error("engage "+r.status);return r.json()});
+}
+function engagePost(payload){
+ if(!window.fetch||!ENGAGEMENT_API_URL)return Promise.reject(new Error("no api"));
+ return fetch(ENGAGEMENT_API_URL+"/api/engage",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify(payload)
+ }).then(function(r){if(!r.ok)throw new Error("engage "+r.status);return r.json()});
+}
+/* On gallery load, fetch the shared counts/comments for each
+   design card (a few at a time) and display them. Cards already
+   fetched this visit are skipped; failures keep local values. */
+function fetchEngagementForCards(list){
+ var queue=[];
+ (list||[]).forEach(function(d){
+  var key=d.file||d.title;
+  if(key&&!engagementCache[key]&&!engagementFetching[key]&&queue.indexOf(key)===-1)queue.push(key);
+ });
+ var i=0;
+ function next(){
+  if(i>=queue.length)return;
+  var key=queue[i++];
+  engagementFetching[key]=true;
+  engageFetch(key).then(function(data){applyEngagement(key,data)})
+   .catch(function(){/* offline/API down: local values stay */})
+   .then(function(){delete engagementFetching[key];next()});
+ }
+ for(var n=0;n<Math.min(6,queue.length);n++)next();
+}
 function wireEngagement(){
  $$("#designGrid [data-like-design]").forEach(function(b){
   b.onclick=function(){
+   if(b.dataset.busy)return;
    var key=b.getAttribute("data-like-design");
-   var s=loadEngagement(key);
-   s.liked=!s.liked;
-   s.likes=Math.max(0,s.likes+(s.liked?1:-1));
-   saveEngagement(key,s);
-   b.classList.toggle("on",s.liked);
-   b.setAttribute("aria-pressed",s.liked?"true":"false");
-   var c=b.querySelector("[data-like-count]");if(c)c.textContent=s.likes;
-   if(s.liked)toast("Liked — thank you for the love ♥");
+   var s=engagementCache[key]||loadEngagement(key);
+   var liked=!loadEngagement(key).liked;
+   var delta=liked?1:-1;
+   /* Optimistic local update first, then the shared total from
+      the backend replaces it; if the API is unreachable the
+      local update stands as the fallback. */
+   applyEngagement(key,{likes:Math.max(0,s.likes+delta),comments:s.comments});
+   var st=loadEngagement(key);st.liked=liked;saveEngagement(key,st);
+   if(engagementCache[key])engagementCache[key].liked=liked;
+   b.classList.toggle("on",liked);
+   b.setAttribute("aria-pressed",liked?"true":"false");
+   if(liked)toast("Liked — thank you for the love ♥");
+   b.dataset.busy="1";
+   engagePost({file:key,action:"like",delta:delta})
+    .then(function(data){applyEngagement(key,data)})
+    .catch(function(){/* keep optimistic local value */})
+    .then(function(){delete b.dataset.busy});
   };
  });
  $$("#designGrid [data-comment-toggle]").forEach(function(b){
@@ -1335,27 +1414,37 @@ function wireEngagement(){
    panel.hidden=!open;
    b.classList.toggle("on",open);
    b.setAttribute("aria-expanded",open?"true":"false");
-   if(open){var ta=panel.querySelector("textarea");if(ta)ta.focus()}
+   if(open){
+    /* Refresh this item's shared comments when opened. */
+    var key=b.getAttribute("data-comment-toggle");
+    engageFetch(key).then(function(data){applyEngagement(key,data)}).catch(function(){});
+    var ta=panel.querySelector("textarea");if(ta)ta.focus();
+   }
   };
  });
  $$("#designGrid [data-comment-form]").forEach(function(f){
   f.addEventListener("submit",function(e){
    e.preventDefault();
+   var btn=f.querySelector(".comment-post");
+   if(btn&&btn.disabled)return;
    var key=f.getAttribute("data-comment-form");
    var name=(f.elements.cname.value||"").trim().slice(0,40)||"Guest";
    var text=(f.elements.ctext.value||"").trim().slice(0,500);
    if(!text)return;
-   var s=loadEngagement(key);
-   s.comments.push({name:name,text:text,ts:Date.now()});
-   saveEngagement(key,s);
-   var card=f.closest(".design-card");
-   if(card){
-    var list=card.querySelector("[data-comment-list]");
-    if(list){list.innerHTML=commentListHtml(s.comments);list.scrollTop=list.scrollHeight}
-    var cc=card.querySelector("[data-comment-count]");if(cc)cc.textContent=s.comments.length;
+   if(btn){btn.disabled=true;btn.textContent="Posting…"}
+   function done(){
+    f.elements.ctext.value="";
+    if(btn){btn.disabled=false;btn.textContent="Post Comment"}
+    toast("Comment posted — thank you ♥");
    }
-   f.elements.ctext.value="";
-   toast("Comment posted — thank you ♥");
+   engagePost({file:key,action:"comment",name:name,text:text})
+    .then(function(data){applyEngagement(key,data);done()})
+    .catch(function(){
+     /* API unreachable: keep the comment locally as fallback. */
+     var s=engagementCache[key]||loadEngagement(key);
+     applyEngagement(key,{likes:s.likes,comments:s.comments.concat([{name:name,text:text,at:Date.now()}])});
+     done();
+    });
   });
  });
 }
@@ -1419,6 +1508,7 @@ function renderDesigns(){
   };
  });
  wireEngagement();
+ fetchEngagementForCards(list);
  focusPendingDesign();
 }
 function focusPendingDesign(){
