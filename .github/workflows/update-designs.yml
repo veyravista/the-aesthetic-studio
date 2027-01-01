@@ -1,0 +1,33 @@
+name: Update designs list
+on:
+  push:
+    paths:
+      - "designs/**"
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build designs.json
+        run: |
+          python3 - <<'PY'
+          import os, json
+          exts = (".jpg",".jpeg",".png",".webp",".gif",".mp4",".webm")
+          items = []
+          for root, dirs, files in os.walk("designs"):
+              for f in files:
+                  if f.lower().endswith(exts):
+                      rel = os.path.relpath(os.path.join(root, f), "designs")
+                      items.append(rel.replace(os.sep, "/"))
+          items.sort(key=lambda p: os.path.getmtime(os.path.join("designs", p)), reverse=True)
+          open("designs.json","w").write(json.dumps(items))
+          PY
+      - name: Commit list
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add designs.json
+          git diff --cached --quiet || git commit -m "Update designs list"
+          git push

@@ -725,7 +725,7 @@ nav.main a.designs-link:hover{background:var(--wine2)}
     <div class="no-results" id="designEmpty" style="max-width:1080px;margin:0 auto 26px"><b>No designs match that yet.</b>Try a different word, or browse the full gallery above.</div>
     <div class="designs-note" id="designNote" hidden>
       <b>Fresh designs are on their way</b>
-      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply name each file with a category and a number, like <code>Hot--1.jpg</code>, <code>Hot--2.mp4</code> or <code>Fashion--3.jpg</code>, and the website will set a beautiful title for it automatically. The same category can be reused every time — just change the number. (A file named <code>Fashion--Red-Saree-Look.jpg</code> still keeps that exact title.) Every picture and video also gets its own Like and Comment options automatically.</p>
+      <p>These are sample designs from the studio while the full gallery is being prepared. New pictures and videos will appear here automatically as they are added to the <code>designs</code> folder — simply drop each file into its category folder, like <code>designs/Hot/any-name.jpg</code> or <code>designs/Fashion/clip.mp4</code>. No renaming is needed: the folder becomes the category and the website sets a beautiful title automatically. (Older flat files like <code>Hot--1.jpg</code> and <code>Fashion--Red-Saree-Look.jpg</code> still work exactly as before.) Every picture and video also gets its own Like and Comment options automatically.</p>
     </div>
   </div>
 </div>
@@ -1176,10 +1176,12 @@ function route(){
 window.addEventListener("hashchange",route);
 
 /* ---------- more free 18+ designs (folder gallery) ----------
-   Designs live in a "designs/" folder next to this page. A plain
-   relative "designs.json" lists the filenames, e.g.
-   ["Fashion--Red-Saree-Look.jpg","Videos--Soft-Girl-Clip.mp4"].
-   Category = text before "--", title = the rest, dashes to spaces.
+   Designs live in a "designs/" folder next to this page, with one
+   subfolder per category. A plain relative "designs.json" lists
+   the paths, e.g. ["Hot/any-name.jpg","Fashion/clip.mp4"] — the
+   folder before "/" is the category and the title is generated
+   automatically, so files never need renaming. Older flat entries
+   still work: ["Fashion--Red-Saree-Look.jpg","Hot--1.jpg"].
    If the list is missing or empty, sample designs are shown. */
 var designsData=null,designsLoaded=false,activeDesignCat="all",pendingDesignKey=null;
 var SAMPLE_DESIGNS=[
@@ -1194,20 +1196,27 @@ function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":
 /* Filenames may contain spaces, emoji or other special characters
    (e.g. "Hot🥵--Purple-Saree-Bridal-Look-Indian-Fashion.png"), so every
    path segment is URL-encoded before it is used as an image/video src
-   or a download/open link. */
+   or a download/open link. Category subfolder paths keep their "/"
+   ("Hot/any name.jpg" -> "designs/Hot/any%20name.jpg"). A leading
+   "designs/" or "./" in an entry is tolerated and not doubled. */
+function normalizeDesignPath(name){
+ var p=String(name).replace(/\\/g,"/").replace(/^\.?\//,"");
+ if(/^designs\//i.test(p))p=p.slice("designs/".length);
+ return p;
+}
 function designSrc(name){
- return "designs/"+String(name).split("/").filter(function(seg){return seg&&seg!=="."}).map(function(seg){return encodeURIComponent(seg)}).join("/");
+ return "designs/"+normalizeDesignPath(name).split("/").filter(function(seg){return seg&&seg!=="."}).map(function(seg){return encodeURIComponent(seg)}).join("/");
 }
 /* ---------- auto titles ----------
-   A file may now be named with ONLY a category and a number, e.g.
-   "Hot--1.jpg", "Hot--2.mp4", "Fashion--3.jpg" — the same category
-   can be reused for every upload, just change the number. When the
-   part after "--" is only a number (or empty), the website invents
-   a nice title from the category + number, rotating through the
-   templates below. The choice is deterministic (same number always
-   gives the same title, on every visit and device), and the number
-   is woven into the title so no two designs share a name.
-   Files named "Category--Real-Title.ext" keep their real title. */
+   Preferred setup: one subfolder per category inside "designs/",
+   e.g. "Hot/any-name.jpg", "Fashion/clip.mp4". The folder is the
+   category and the website invents a nice title from the category
+   plus a stable number hashed from the filename — files never
+   need renaming, whatever the camera/generator called them, and
+   the same file always gets the same title on every visit/device.
+   Older flat names keep working too: "Hot--1.jpg" (category +
+   number) gets an auto title from that number, and
+   "Category--Real-Title.ext" keeps its real title. */
 var AUTO_TITLE_TEMPLATES={
  hot:["Bold & Beautiful Look {n}","Sizzling Style Edit {n}","No. {n} — After Dark Glam","Velvet Heat Look {n}","Stunning Spotlight {n}","Glamour Edit No. {n}","Irresistible Look {n}","Midnight Muse {n}","Radiant & Bold {n}","Signature Hot Look {n}","All Eyes On Her {n}","Golden Hour Glam {n}"],
  fashion:["Editorial Fashion Look {n}","Runway Edit No. {n}","Chic Style Story {n}","No. {n} — Couture Moment","Timeless Elegance {n}","Street Style Edit {n}","Glamour Wardrobe {n}","Signature Silhouette {n}","Parisian Chic {n}","Bold Fashion Statement {n}","Soft Luxury Look {n}","Style Icon Edit {n}"],
@@ -1236,28 +1245,56 @@ function autoTitle(cat,num,type){
  var n=Math.max(1,parseInt(num,10)||1);
  return list[(n-1)%list.length].replace("{n}",n);
 }
+/* Stable 1–999 number from a filename (FNV-1a hash): the same
+   file always produces the same auto title, with no renaming and
+   no numbering by hand. */
+function stableDesignNumber(str){
+ var h=0x811c9dc5,s=String(str);
+ for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}
+ return (h>>>0)%999+1;
+}
+function prettyCategory(raw){
+ var cat=String(raw||"").replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
+ if(cat&&cat===cat.toLowerCase())cat=cat.replace(/\b\w/g,function(c){return c.toUpperCase()});
+ return cat;
+}
 function parseDesignFile(name){
- var base=String(name).split("/").pop();
+ var path=normalizeDesignPath(name);
+ var segments=path.split("/").filter(function(seg){return seg&&seg!=="."});
+ var base=segments.length?segments[segments.length-1]:"";
  var dot=base.lastIndexOf(".");
  var ext=dot>-1?base.slice(dot+1).toLowerCase():"";
  var stem=dot>-1?base.slice(0,dot):base;
- var parts=stem.split("--");
  var cat,title;
  var type=(ext==="mp4"||ext==="webm")?"video":"image";
- if(parts.length>1){
-  cat=parts[0].replace(/[-_]+/g," ").trim();
-  var rawTitle=parts.slice(1).join("--").trim();
-  if(!rawTitle||/^\d+$/.test(rawTitle)){
-   /* "Category--Number.ext" (or "Category--.ext"): auto title. */
-   title=autoTitle(cat,rawTitle||1,type);
-  }else{
-   title=rawTitle.replace(/[-_]+/g," ").trim();
+ if(segments.length>1){
+  /* "Hot/any-name.jpg" / "Fashion/clip.mp4": category = folder
+     before "/", title auto-generated from category + a stable
+     number hashed from the filename. A file deliberately named
+     just a number ("Hot/2.jpg") or "Hot/Hot--2.jpg" keeps that
+     number instead. The like/comment key stays the full entry
+     string (see file:name below). */
+  cat=prettyCategory(segments[0]);
+  var numMatch=stem.trim().match(/^(?:.*--)?(\d+)$/);
+  var num=numMatch?parseInt(numMatch[1],10):stableDesignNumber(path);
+  title=autoTitle(cat,num,type);
+ }else{
+  var parts=stem.split("--");
+  if(parts.length>1){
+   cat=parts[0].replace(/[-_]+/g," ").trim();
+   var rawTitle=parts.slice(1).join("--").trim();
+   if(!rawTitle||/^\d+$/.test(rawTitle)){
+    /* "Category--Number.ext" (or "Category--.ext"): auto title. */
+    title=autoTitle(cat,rawTitle||1,type);
+   }else{
+    title=rawTitle.replace(/[-_]+/g," ").trim();
+   }
   }
- }
- else{
-  cat="Designs";
-  var rawStem=stem.trim();
-  title=(!rawStem||/^\d+$/.test(rawStem))?autoTitle(cat,rawStem||1,type):rawStem.replace(/[-_]+/g," ").trim();
+  else{
+   cat="Designs";
+   var rawStem=stem.trim();
+   title=(!rawStem||/^\d+$/.test(rawStem))?autoTitle(cat,rawStem||1,type):rawStem.replace(/[-_]+/g," ").trim();
+  }
  }
  if(!cat)cat="Designs"; if(!title)title=autoTitle(cat,1,type);
  return {file:name,src:designSrc(name),cat:cat,title:title,type:type,sample:false};
