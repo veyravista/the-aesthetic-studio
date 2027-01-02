@@ -544,8 +544,8 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
 .infeed-ad{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0;min-width:0}
 .infeed-ad-slot{width:min(728px,100%);aspect-ratio:728/90;flex:none;position:relative;overflow:hidden;background:var(--sand)}
 .infeed-ad-slot iframe{position:absolute;top:0;left:0;width:728px;height:90px;border:0;display:block;transform-origin:top left}
-/* 300x250 banner card: sits in the centre slot of every third
-   picture row, sized and styled exactly like a picture card (same
+/* 300x250 banner card: sits after every 7 pictures (7, 14, 21,
+   ...), sized and styled exactly like a picture card (same
    3/4 media box, same body) so it blends into the gallery. The
    banner is injected directly into the media box (no srcdoc) and
    fitGridAd() scales the 300x250 frame down to the card width,
@@ -571,7 +571,7 @@ body.has-sticky-ad .toast{bottom:calc(344px + max(env(safe-area-inset-bottom,0px
    under it is close and short — title on ONE line (ellipsis),
    Download Free + Share as small pills in ONE row, Like + Comment
    as small pills in ONE row, tight padding. This applies to the
-   centre 300x250 ad card too, whose footer mirrors the same rows
+   300x250 ad card too, whose footer mirrors the same rows
    so it reads as a picture card, never an empty box. */
 .design-card .body{padding:9px 10px 10px;gap:6px}
 .design-card h3{font-size:.9rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1705,17 +1705,15 @@ function renderDesigns(){
  }
  var visible=list.slice(0,designVisibleCount);
  /* Build the grid with its two in-feed ads woven in:
-    - 300x250 banner card (same banner as the picture viewer) in
-      the CENTRE slot of every third picture row (rows 3, 6, 9,
-      ... of the 3-per-row layout), styled exactly like a picture
-      card. (The native banner that sat here was not showing, so
-      it moved to the end of the website, before the footer.)
+    - 300x250 banner card (same banner as the picture viewer)
+      after every 7 pictures (7, 14, 21, ...), styled exactly
+      like a picture card. (The native banner that sat here was
+      not showing, so it moved to the end of the website, before
+      the footer.)
     - 728x90 banner as a full-width row after every 11 pictures.
-    Row/column are tracked across both insertions, so the banner
-    card stays in the centre even after a 728 row breaks the grid.
     Both ads load lazily when they near the viewport
     (observeInfeedAds), so their impressions are real views. */
- var gridHtml="",picRow=1,picCol=1;
+ var gridHtml="";
  function gridAdCard(){
   return '<article class="design-card grid-ad-card" aria-label="Advertisement">'
    +'<div class="media grid-ad-media"><div class="grid-ad-slot" data-ad-key="bf182177fbbcd66f7ed39a7bb4866805" data-ad-w="300" data-ad-h="250"></div>'
@@ -1734,10 +1732,6 @@ function renderDesigns(){
    +'</div></div></article>';
  }
  visible.forEach(function(d,idx){
-  if(picCol===2&&picRow%3===0){
-   gridHtml+=gridAdCard();
-   picCol=3;
-  }
   /* d.src is already URL-encoded by designSrc(), so it is safe for the
      image src, the open-full-size link and the download link.
      If the file still cannot load, onerror swaps the broken media
@@ -1756,13 +1750,16 @@ function renderDesigns(){
    +'<div class="card-actions"><a class="dl" href="https://apiguinee.org/4/30b243352a29724e31113358d155964d" target="_blank" rel="noopener">Download Free</a>'
    +'<button class="share-btn" data-share-design="'+escHtml(key)+'" title="Share" aria-label="Share '+escHtml(d.title)+'">'+SHARE_SVG+'<span class="share-label">Share</span></button></div>'
    +engagementHtml(key,d.title)+'</div></article>';
-  picCol++;
-  if(picCol>3){picCol=1;picRow++}
+  /* 300x250 banner card after every 7 pictures (7, 14, 21, ...),
+     not after the last picture: it takes the next grid slot,
+     styled like a picture card, loaded lazily near the viewport. */
+  if((idx+1)%7===0&&idx+1<visible.length){
+   gridHtml+=gridAdCard();
+  }
   /* 728x90 banner after every 11 pictures (not after the last
      picture): full-width row, loaded lazily near the viewport. */
   if((idx+1)%11===0&&idx+1<visible.length){
    gridHtml+='<div class="infeed-ad" aria-label="Advertisement"><div class="infeed-ad-slot" data-ad-key="4ec050740028bf24d2bd7360a50dbe06" data-ad-w="728" data-ad-h="90"></div></div>';
-   if(picCol!==1){picRow++;picCol=1}
   }
  });
  $("#designGrid").innerHTML=gridHtml;
@@ -2432,7 +2429,7 @@ function initDesignAds(){
  designAdsStarted=true;
  $$("#adsterraRow .adsterra-slot").forEach(function(slot){loadSlotAd(slot)});
 }
-/* In-feed ads (728x90 rows + 300x250 centre cards): load each one
+/* In-feed ads (728x90 rows + 300x250 cards after every 7 pictures): load each one
    only when it nears the viewport, so the impression counts when
    the banner is actually seen while scrolling the gallery. Both
    are injected directly into their slot (queueAdsterra). */
@@ -2446,7 +2443,7 @@ function loadInfeedAd(slot){
 /* Fit an in-feed banner to its slot. 728x90: natural size on
    desktop, shrunk proportionally on mobile so the whole banner
    stays inside the screen width with no page overflow. 300x250
-   centre card: scaled down to the picture-card width and centred
+   grid card: scaled down to the picture-card width and centred
    in the card's media box, so it looks like a picture card. */
 function fitInfeedAd(slot){
  if(!slot)return;
