@@ -1,9 +1,0 @@
-{
-  "name": "the-aesthetic-studio",
-  "private": true,
-  "version": "3.0.0",
-  "description": "Free browser-based aesthetic, fashion, Pinterest, fan-art and PC planning tools",
-  "engines": {
-    "node": ">=20"
-  }
-}
